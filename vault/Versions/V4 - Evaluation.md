@@ -1,6 +1,6 @@
 Part of [[Home]]. See [[Agent Instructions]] for how decisions/tools/checklist should be maintained.
 
-**Status:** Not Started · **Timebox:** 2 weeks (start date recorded when step 1 begins) · _Merged 2026-11-29 from the old V4 (retrieval eval) and V7 (evaluation framework) — originals in `Archive/Roadmap 2026-08/`._
+**Status:** In Progress · **Timebox:** 2 weeks — started 2026-11-29, ends 2026-12-13 · _Merged 2026-11-29 from the old V4 (retrieval eval) and V7 (evaluation framework) — originals in `Archive/Roadmap 2026-08/`._
 
 ## Goal
 
@@ -10,7 +10,7 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 
 ## Steps
 
-- [ ] **1. Eval set: convert the 10 `n5110-2024-v1` questions and add 5–20 more, each labeled with the `SourceReference`s that should be retrieved** — _Why:_ labeling forces the real question — is "relevant" the article or the paragraph? — and that definition shapes every metric after it. Stored as data in the repo with the labeling criteria written down.
+- [x] **1. Eval set: convert the 10 `n5110-2024-v1` questions and add 5–20 more, each labeled with the `SourceReference`s that should be retrieved** — _Why:_ labeling forces the real question — is "relevant" the article or the paragraph? — and that definition shapes every metric after it. Stored as data in the repo with the labeling criteria written down.
 - [ ] **2. Recall@K and MRR by hand, run by one command (`poe eval`) that stores results together with their configuration (model, k, prompt version)** — ⚠️ _Match on the `SourceReference`, never on token overlap_ (V1's q04 «υπάγεται στον Α/ΓΕΕΘΑ» is correct inside an invented answer). _Why:_ Recall@K is the ceiling on answer quality, MRR says how large k must be; ~20 lines each, and a number without its configuration is noise. Record the **baseline** here.
 - [ ] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
 - [ ] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
@@ -21,6 +21,11 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 
 - **2026-08-22:** Retrieval metrics (Recall@K, MRR) are **implemented by hand, not imported** — they are tiny, and implementing them is the fastest way to understand them.
 - **2026-11-29 — roadmap restructure:** V4 absorbs the old V7 (Evaluation Framework). Kept: generation eval, LLM-as-judge, framework comparison, results stored with configuration. Dropped: dataset growth beyond ~30 questions, longitudinal regression tracking, citation-accuracy metric (citations become structured and *mechanically* checked in [[V6 - Tools and Structured Output]] instead). _Why:_ the learner is time-constrained and wants tools and mindset over app polish; the measure–analyze–change loop is the transferable part, the scale-up is not.
+
+- **2026-11-29 (step 1): one file, `evals/retrieval-v1.json`, 33 questions merged from the three existing sets, all labels as chunk keys.** d01–d17 from `embedding-dev-v1`, q01–q10 + p01–p04 + x1–x2 from `retrieval-inspection-v1`; ids kept. Rejected: a loader over the three old files (two label formats, parsing bugs that look like retrieval misses), and writing a new set from scratch (days, for labels already checked). `evals/` sits at the top level because `data/` is gitignored and the eval set must be versioned.
+- **2026-11-29 (step 1): a label is a key or an ancestor of one, matched on whole path segments.** Labeling criterion: label at the level that *answers* the question, meaning the article when the whole article answers and the paragraph when one does. Evidence: under V3's exact matching, q01 (`άρθρο-3`), q10 (`άρθρο-580`) and p02 (`άρθρο-192`, `-194`) could never be hit, because those articles exist only as paragraph chunks. No `level` field is stored, since it can be derived from the key.
+- **2026-11-29 (step 1): `origin` tag (dev / baseline / practical / out_of_corpus), reported per group.** The 17 dev questions chose the embedding model in V3 step 3, so their numbers are optimistic. That's a known bias, recorded and not split out, because the set is too small to halve. x1/x2 (out_of_corpus) carry no labels and are excluded from Recall; the schema enforces "out_of_corpus ⇔ no labels".
+- **2026-11-29 (step 1): p04 labeled 546 (the right to compensation), 554 (what the injured person may do) and 558 (3-year limitation).** This is a judgement call: the inspection set listed the whole range 546–560, which a key label cannot express, and "what should I do" is answered by the right, the action and the deadline.
 
 ## Tools & Alternatives Considered
 
