@@ -1,0 +1,53 @@
+Part of [[Home]]. See [[Agent Instructions]] for how decisions/tools/checklist should be maintained.
+
+**Status:** Not Started · **Timebox:** 2 weeks (start date recorded when step 1 begins) · _Merged 2026-11-29 from the old V4 (retrieval eval) and V7 (evaluation framework) — originals in `Archive/Roadmap 2026-08/`._
+
+## Goal
+
+Build the project's evaluation muscle — the one habit that transfers to every LLM project: **measure → read the failures → change one thing → re-measure.** A small hand-labeled question set, retrieval metrics written by hand, a first taste of generation evaluation with an LLM judge, and one honest build-vs-adopt comparison against an eval framework. From here on, changes are judged by numbers, not vibes.
+
+**You'll have learned:** building and labeling an eval set, Recall@K and MRR, error analysis, one-change-at-a-time experiments, LLM-as-judge and its pitfalls, and how an eval framework (Ragas / DeepEval) compares to 40 lines of your own code.
+
+## Steps
+
+- [ ] **1. Eval set: convert the 10 `n5110-2024-v1` questions and add 5–20 more, each labeled with the `SourceReference`s that should be retrieved** — _Why:_ labeling forces the real question — is "relevant" the article or the paragraph? — and that definition shapes every metric after it. Stored as data in the repo with the labeling criteria written down.
+- [ ] **2. Recall@K and MRR by hand, run by one command (`poe eval`) that stores results together with their configuration (model, k, prompt version)** — ⚠️ _Match on the `SourceReference`, never on token overlap_ (V1's q04 «υπάγεται στον Α/ΓΕΕΘΑ» is correct inside an invented answer). _Why:_ Recall@K is the ceiling on answer quality, MRR says how large k must be; ~20 lines each, and a number without its configuration is noise. Record the **baseline** here.
+- [ ] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
+- [ ] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
+- [ ] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration.
+- [ ] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict.
+
+## Decisions
+
+- **2026-08-22:** Retrieval metrics (Recall@K, MRR) are **implemented by hand, not imported** — they are tiny, and implementing them is the fastest way to understand them.
+- **2026-11-29 — roadmap restructure:** V4 absorbs the old V7 (Evaluation Framework). Kept: generation eval, LLM-as-judge, framework comparison, results stored with configuration. Dropped: dataset growth beyond ~30 questions, longitudinal regression tracking, citation-accuracy metric (citations become structured and *mechanically* checked in [[V6 - Tools and Structured Output]] instead). _Why:_ the learner is time-constrained and wants tools and mindset over app polish; the measure–analyze–change loop is the transferable part, the scale-up is not.
+
+## Tools & Alternatives Considered
+
+_To fill during the version: judge model choice (local Ollama vs. hosted), Ragas vs. DeepEval vs. custom harness — with what each showed on this project._
+
+## Definition of Done (version-specific)
+
+- Eval set committed with documented labeling criteria; `poe eval` reproduces the numbers.
+- Baseline and post-change Recall@K / MRR recorded here, each delta tied to its single change.
+- Failure categories written up (input to [[V5 - Hybrid Retrieval]]).
+- Judge agreement rate with human verdicts recorded; framework verdict recorded.
+- **Takeaway** section written (see below).
+
+## Takeaway — how I'd approach this in a new project
+
+_Written by the learner at the end of the version, 3–5 bullets: what you would do on day one of a new LLM project, with no Greek law in it._
+
+## Notes
+
+### Hand-off from V3 — 2026-11-29
+
+Read [[V3 - First RAG System]] → Notes → *Step 10 failure log* and *V3 review* before step 1. What V4 inherits:
+
+- **Retrieval misses to measure:** q03 (rank 24, compound question), q04 (ranks 8/11, pulled to άρθρο 2 by the act's name — candidate `act_number` filter), p04 (rank 60, vocabulary gap + `path` not embedded).
+- **Scheduled into V4 by the V3 review:** (1) add the container `path` to `Chunk.embedding_text` — **after** V4's eval baseline exists, so it is measured as a Recall@K/MRR delta; re-run `poe load` (~80 s, every hash changes). (2) prompt v3 (rule 4 refusal shapes, derived figures, padding, q09's reasoning) — after the eval set exists, so it is measured, not eyeballed.
+- **Retrieval is not the main problem on the V1 set:** 3 retrieval vs 7 generation failures. Recall@K will lift only the three.
+- **Small CLI debt, fix if V4 touches the CLI:** fresh-database traceback (`register_vector` → `ProgrammingError`), `-k 0` traceback.
+- **Existing tools to reuse:** `poe inspect` (question set `retrieval-inspection-v1`, k = 10), `embedding-dev-v1` (17 questions, step 3), `n5110-2024-v1` + `poe baseline --rag` / `poe review` / `poe compare`. Measure retrieval through the `Retriever` protocol directly; exact search stays (no HNSW) so measurements have one source of error.
+
+- **Candidate improvement (not committed):** if failure analysis shows plain chunks underperform on decontextualized/short passages, try enriching chunk metadata beyond the structural fields already captured in [[V2 - Document Ingestion]] (law name, number, year, article/paragraph refs) — e.g. an LLM-generated per-chunk or per-article summary, or topic/keyword tags — either stored as retrievable metadata or prepended to the chunk text before embedding ("contextual retrieval"-style). Unlike the structural metadata from V2, this requires an LLM call at ingestion time (cost/latency/non-determinism), so only adopt it if measured Recall@K/ranking failures actually justify it — don't build it speculatively.

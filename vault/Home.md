@@ -18,6 +18,7 @@ The project should begin as a small, understandable RAG application and evolve i
 - Keep core application/domain logic understandable and avoid unnecessary framework abstraction.
 - Learn by reading, questioning and running working code; the tutor writes it and explains every decision (revised 2026-09-05 — see [[Agent Instructions]], Code Delivery).
 - Build a project that can progressively introduce advanced AI concepts without artificial complexity.
+- **Leave each version with a transferable mindset, not just a better app:** every version ends with a short *Takeaway — how I'd approach this in a new project* (added 2026-11-29).
 
 ## Core Product Vision
 
@@ -63,16 +64,14 @@ Each version is a living note with a **Goal**, ordered **Steps** (each step carr
 - [x] [[V0 - Project Foundation]] — repo, uv, folder structure, tooling, config, domain models, corpus choice.
 - [x] [[V1 - Minimal LLM Application]] — LLM client seam, prompts, error handling, cost logging, no-RAG baseline.
 - [x] [[V2 - Document Ingestion]] — acquire, extract, normalize (Greek Unicode), parse structure, chunk, persist.
-- [ ] [[V3 - First RAG System]] — pgvector via docker-compose, embeddings, semantic retrieval, grounded answers.
-- [ ] [[V4 - Question to Relevant Law]] — first eval set, Recall@K/MRR, error analysis, measured improvements.
-- [ ] [[V5 - Hybrid Retrieval]] — lexical/BM25 (Greek pitfalls), RRF fusion, reranking if justified.
-- [ ] [[V6 - Legal Structure and Citations]] — full hierarchy, canonical citations as structured data, provenance.
-- [ ] [[V7 - Evaluation Framework]] — reusable dataset, generation metrics, LLM-as-judge, regression tracking.
-- [ ] [[V8 - Tools and Structured Operations]] — schema-validated tools, LLM-legible errors, FastAPI introduced.
-- [ ] [[V9 - Agentic Workflow]] — hand-built agent loop, termination/budgets, framework comparison.
-- [ ] [[V10 - Concurrent Execution]] — profile first, asyncio fan-out/fan-in, partial-failure handling.
-- [ ] [[V11 - Observability]] — structured logs, correlation IDs, traces with tokens/cost, trace-driven debugging.
-- [ ] [[V12 - Production-Oriented System]] — CI, security (prompt injection), caching, containerization, retrospective.
+- [x] [[V3 - First RAG System]] — pgvector via docker-compose, embeddings, semantic retrieval, grounded answers.
+- [ ] [[V4 - Evaluation]] — eval set, Recall@K/MRR by hand, error analysis, one-change loop, LLM-as-judge, build-vs-adopt eval framework. _2 weeks._
+- [ ] [[V5 - Hybrid Retrieval]] — Postgres full-text (Greek pitfalls), RRF fusion, reranking only if justified. _1 week._
+- [ ] [[V6 - Tools and Structured Output]] — validated citations as structured output, tool calling, LLM-legible errors, FastAPI. _2 weeks._
+- [ ] [[V7 - Agentic Workflow]] — hand-built agent loop with budgets, asyncio fan-out, agent vs. RAG, framework comparison. _2 weeks._
+- [ ] [[V8 - Observability and Production]] — tracing (Langfuse/Phoenix), CI with an eval policy, container, prompt-injection threat model, retrospective. _2 weeks._
+
+**Roadmap restructured 2026-11-29** at the learner's request: V0–V3 took ~14 weeks (V2 alone ~8), and the remaining nine versions were on course for mid-2027 while spending effort on app polish rather than tools and mindset. Nine versions became five, each timeboxed (see [[Agent Instructions]] → Timeboxes). The previous plan is in `Archive/Roadmap 2026-08/`.
 
 ## Long-Term Possible Extensions
 
@@ -87,6 +86,7 @@ Each version is a living note with a **Goal**, ordered **Steps** (each step carr
 - Advanced retrieval and reranking experiments.
 - Fine-tuning or domain adaptation experiments when the project has enough evaluation data to justify them.
 - Production deployment and cost/latency optimization.
+- _Moved here by the 2026-11-29 restructure:_ finer legal hierarchy (εδάφιο, περίπτωση) and per-paragraph page provenance; longitudinal eval regression tracking and a larger eval set; ingestion scalability / incremental processing; caching; system-wide retry/backoff audit; full async conversion of client seams.
 
 ## Important Scope Boundary
 

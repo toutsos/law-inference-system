@@ -34,7 +34,7 @@ Vocabulary, mapped:
 ## Used in
 
 - [[V3 - First RAG System]] — Postgres + pgvector.
-- Expected: [[V12 - Production-Oriented System]] — containerising the application itself.
+- Expected: [[V8 - Observability and Production]] — containerising the application itself.
 
 ## Notes
 

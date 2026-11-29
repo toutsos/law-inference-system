@@ -65,7 +65,7 @@ Adopted at V0 rather than deferred (see V0's 2026-08-22 decision), matching the 
 ## Used in
 
 - [[V0 - Project Foundation]] — step 8; `test` goes green at step 10 when pytest exists.
-- Later: `poe up` for docker infrastructure in [[V3 - First RAG System]], `poe eval` in [[V4 - Question to Relevant Law]].
+- Later: `poe up` for docker infrastructure in [[V3 - First RAG System]], `poe eval` in [[V4 - Evaluation]].
 
 ## Notes
 

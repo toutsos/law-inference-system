@@ -1,6 +1,6 @@
 # Greek Legislation Structure
 
-Part of [[Home]]. The domain model this project is built on. Established in [[V0 - Project Foundation]] (step 11), extended in [[V6 - Legal Structure and Citations]].
+Part of [[Home]]. The domain model this project is built on. Established in [[V0 - Project Foundation]] (step 11), extended in [[V6 - Tools and Structured Output]].
 
 Domain knowledge below is the learner's (2026-08-25); the engineering framing is the tutor's.
 
@@ -141,7 +141,7 @@ Original framing: Greek articles typically carry a τίτλος plus numbered pa
 
 Raised by the learner unprompted: a citation should identify the **version** of the provision supporting the answer. Provisions get τροποποιηθεί, καταργηθεί, αντικατασταθεί, so `Ν. X/XXXX, άρθρο Y` may not establish what the law said at a given time.
 
-Correct, and **deliberately out of scope for V0–V3** — [[Home]] lists amendment-awareness as a long-term extension and [[V6 - Legal Structure and Citations]] handles provenance. Building it now would repeat the empty-package mistake from V0 step 5.
+Correct, and **deliberately out of scope for V0–V3** — [[Home]] lists amendment-awareness as a long-term extension and [[V6 - Tools and Structured Output]] handles provenance. Building it now would repeat the empty-package mistake from V0 step 5.
 
 **Cheap accommodation that preserves the option:** record which *snapshot* is held — the ΦΕΚ reference plus the retrieval date. The model then does not implicitly claim to be timeless, and later work can tell whether a provision has since moved. Record what is held; do not model amendment chains.
 
@@ -171,4 +171,4 @@ All six are frozen and forbid unknown fields — see [[Immutable Domain Models]]
 - [[V0 - Project Foundation]] — step 11, the initial models.
 - [[V2 - Document Ingestion]] — parsing this structure out of raw documents; normalization must resolve the homoglyph decision.
 - [[V3 - First RAG System]] — chunk boundaries follow addressable units.
-- [[V6 - Legal Structure and Citations]] — full hierarchy and canonical citations as structured data.
+- [[V6 - Tools and Structured Output]] — full hierarchy and canonical citations as structured data.

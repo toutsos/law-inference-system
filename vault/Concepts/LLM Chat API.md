@@ -87,7 +87,7 @@ token counting ([[V1 - Minimal LLM Application]] step 8) has to become a habit
 
 - [[V1 - Minimal LLM Application]] — steps 3, 4, 5, 6, 7, 8.
 - [[V3 - First RAG System]] — retrieved chunks are resent as message text.
-- [[V8 - Tools and Structured Operations]], [[V9 - Agentic Workflow]] — the
+- [[V6 - Tools and Structured Output]], [[V7 - Agentic Workflow]] — the
   tool-call loop is the application executing tools and appending results.
 
 ## Notes

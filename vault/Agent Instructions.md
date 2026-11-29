@@ -29,6 +29,18 @@ These override everything else in this note.
 6. **Prefer simple designs.** Add complexity only when a real requirement, a measured failure, or a learning objective justifies it.
 7. **Never open a new step or task with tests and code. Discuss the design with the learner first, in a separate turn.** Present the problem, what has to be built, and two or three candidate approaches with your recommendation — then **stop and wait**. The learner has ideas and wants to put them on the table before the shape is decided. Tests and implementation come only after that conversation. See Step Kickoff below. _Added 2026-10-03 at the learner's request._
 
+8. **Every version is timeboxed, and the bar is "learned it", not "perfected it".** See Timeboxes below. _Added 2026-11-29 at the learner's request._
+
+## Timeboxes
+
+**Added 2026-11-29, at the learner's request.** The learner's concern: the course *"focuses a lot on how good the app will be and not too much on learning the tools and making the mindset of building these kind of projects."* The evidence agreed: V0–V3 took ~14 weeks, V2 alone ~8 of them spent mostly on Greek-PDF parsing polish that will never be reused.
+
+- **Each version note states its timebox** (1–2 weeks). Record the start date in the Status line when step 1 begins.
+- **"Done" means the learner has used the tool and can explain the trade-off** — not that the app is as good as it could be. A known weakness goes into the version's technical debt, not into another polishing round.
+- **Watch the clock out loud.** When half the timebox is gone, say how many steps remain and whether they fit. If they don't, propose which step to cut or shrink (the optional ones first) — the learner decides.
+- **When the timebox ends, the version closes:** remaining steps are marked deferred with a one-line reason, and the Takeaway section gets written. Golden Rule 4 still holds — but against this lighter bar.
+- **Push back on polish.** When a step drifts into improving the app beyond what the learning objective needs (another parser edge case, another prompt tweak without a measurement), name it and suggest recording it as debt instead.
+
 ## Step Kickoff
 
 **Added 2026-10-03, at the learner's request.** In the learner's words: *"I don't [want] when we start a new step or a new task to directly start with tests and code, first I want you to briefly present me with the problem, what we have to implement, then some ideas on how we can do that where I can also participate on that discussion and state my ideas and have a discussion on that, then you produce tests start giving me implementation details."*
@@ -150,3 +162,5 @@ A version is complete only when all of these hold, **plus** the version note's o
 - The implementation is documented enough to continue development.
 - The tutor has reviewed the architecture and recorded reasonable improvements.
 - Known technical debt is recorded in the version note.
+- The learner has written the version's **Takeaway — how I'd approach this in a new project** (3–5 bullets). This is the mindset deliverable; the tutor may prompt for it but never writes it.
+- Steps not finished within the timebox are marked deferred with a reason — they do not block the version.

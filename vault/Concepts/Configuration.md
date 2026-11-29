@@ -34,7 +34,7 @@ Derived 2026-08-23 by sorting concrete candidates.
 | Temperature | **code** (call parameter) | Added 2026-08-29 by applying the two rules. Rule 1: nobody wants a laptop at 0.2 and production at 0.9 running the same code — it does not vary by environment, it is merely undecided. Rule 2: changing it makes every prior answer-quality measurement incomparable, exactly as with chunk size. And it is not *one* value — extracting a citation wants ~0 while rephrasing a question may want 0.7, so a single global setting makes both impossible. Belongs as a per-call parameter with a code-defined default. |
 | Chunk size | **code** | The instructive case — see below. |
 
-**Chunk size** is where the rules bite. There is no world in which a laptop deliberately chunks at 500 tokens while production chunks at 800; it is the same decision everywhere, merely undecided. And it is a *retrieval quality parameter*: changing it makes the entire vector index stale, and since [[V4 - Question to Relevant Law]] measures Recall@K and [[V7 - Evaluation Framework]] tracks regressions, an `.env`-resident chunk size lets a laptop and CI silently disagree — **two eval runs stop being comparable with nothing reporting a difference.** Numbers that cannot be trusted are worse than no numbers.
+**Chunk size** is where the rules bite. There is no world in which a laptop deliberately chunks at 500 tokens while production chunks at 800; it is the same decision everywhere, merely undecided. And it is a *retrieval quality parameter*: changing it makes the entire vector index stale, and since [[V4 - Evaluation]] measures Recall@K and [[V4 - Evaluation]] tracks regressions, an `.env`-resident chunk size lets a laptop and CI silently disagree — **two eval runs stop being comparable with nothing reporting a difference.** Numbers that cannot be trusted are worse than no numbers.
 
 The same reasoning covers embedding model, `top_k`, and similarity thresholds in [[V3 - First RAG System]]–[[V5 - Hybrid Retrieval]]: experiment parameters belong in git, next to the results they produced.
 
@@ -69,7 +69,7 @@ $ sh -c '. ./.env'
 
 ## When to fail, and the danger of defaults
 
-**Fail at startup, not at first use.** A misconfigured application that starts successfully dies later, on whatever code path first touches the value — possibly a rare branch, at 2am, after half-writing something. Validating everything at startup means the process either comes up correctly configured or does not come up at all. Once this is a running service ([[V8 - Tools and Structured Operations]]+), that is the difference between a failed deploy and a 3am page.
+**Fail at startup, not at first use.** A misconfigured application that starts successfully dies later, on whatever code path first touches the value — possibly a rare branch, at 2am, after half-writing something. Validating everything at startup means the process either comes up correctly configured or does not come up at all. Once this is a running service ([[V6 - Tools and Structured Output]]+), that is the difference between a failed deploy and a 3am page.
 
 **Defaults are a decision, not a convenience.** A default converts a loud startup failure into silent wrong behaviour.
 
@@ -153,7 +153,7 @@ Practical effect on tests: a test for this behaviour must write a real `.env` fi
 
 - [[V0 - Project Foundation]] — step 9, `src/greek_law/config.py`.
 - [[V1 - Minimal LLM Application]] — step 2, the first genuinely required variable.
-- Every later version: database URL ([[V3 - First RAG System]]), observability endpoints ([[V11 - Observability]]).
+- Every later version: database URL ([[V3 - First RAG System]]), observability endpoints ([[V8 - Observability and Production]]).
 
 ## Notes
 

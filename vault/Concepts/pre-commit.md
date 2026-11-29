@@ -19,7 +19,7 @@ Two problems with using it raw:
 
 ### Why bother, given `ruff check` already exists
 
-Not to save three seconds. **A check that depends on being remembered is a check that stops running the first busy week.** Automation removes the discipline requirement rather than economising on it — the same reasoning that later puts these checks in CI ([[V12 - Production-Oriented System]]).
+Not to save three seconds. **A check that depends on being remembered is a check that stops running the first busy week.** Automation removes the discipline requirement rather than economising on it — the same reasoning that later puts these checks in CI ([[V8 - Observability and Production]]).
 
 ## Why we're using it here
 

@@ -47,7 +47,7 @@ Mechanical checks, not judgement calls:
 - Nothing under `src/greek_law/domain/` imports another `greek_law.*` package, nor any I/O or framework library (no `httpx`, no `psycopg`, no SDK).
 - Deleting `llm/` entirely would leave `domain/` importable and its tests passing.
 
-If enforcement ever needs teeth, ruff's `flake8-tidy-imports` banned-API rules can fail the build on a forbidden import — worth considering in [[V12 - Production-Oriented System]] if drift shows up. Not worth it yet.
+If enforcement ever needs teeth, ruff's `flake8-tidy-imports` banned-API rules can fail the build on a forbidden import — worth considering in [[V8 - Observability and Production]] if drift shows up. Not worth it yet.
 
 ## Alternatives considered
 

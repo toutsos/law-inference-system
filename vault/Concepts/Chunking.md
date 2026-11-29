@@ -1,6 +1,6 @@
 # Chunking
 
-Part of [[Home]]. First applied in [[V2 - Document Ingestion]] (step 6); consumed by [[V3 - First RAG System]], measured in [[V4 - Question to Relevant Law]] and [[V5 - Hybrid Retrieval]].
+Part of [[Home]]. First applied in [[V2 - Document Ingestion]] (step 6); consumed by [[V3 - First RAG System]], measured in [[V4 - Evaluation]] and [[V5 - Hybrid Retrieval]].
 
 ## What it is / problem it solves
 
@@ -38,7 +38,7 @@ The chunk also carries **metadata that is not embedded**: the manifest `document
 
 - [[V2 - Document Ingestion]] — step 6 (unit, header, oversize report), step 7 (metadata).
 - [[V3 - First RAG System]] — step 3 chooses the embedding model and therefore the limit `oversized_chunks` should be checked against; step 4 upserts on `Chunk.key`.
-- [[V4 - Question to Relevant Law]] — error analysis is where a header or chunk-size change has to earn its place.
+- [[V4 - Evaluation]] — error analysis is where a header or chunk-size change has to earn its place.
 
 ## Notes
 

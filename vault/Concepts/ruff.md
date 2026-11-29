@@ -47,7 +47,7 @@ Nothing sets a target Python version: ruff infers it from `requires-python = ">=
 ### Deliberately deferred, with the trigger for revisiting
 
 - **`SIM`** (simplification) — often right, sometimes merely opinionated. Add once the codebase is large enough to want the nudge.
-- **`ANN`** (mandatory annotations) — add when a *type checker* (mypy/pyright) is introduced, likely [[V12 - Production-Oriented System]]. Requiring annotations with nothing verifying them is ceremony.
+- **`ANN`** (mandatory annotations) — add when a *type checker* (mypy/pyright) is introduced, likely [[V8 - Observability and Production]]. Requiring annotations with nothing verifying them is ceremony.
 - **`D`** (mandatory docstrings) — add if the project gains other contributors. On a solo learning project it manufactures docstrings that read `"""Parse the article."""` above `def parse_article`.
 
 ### The rule set trap

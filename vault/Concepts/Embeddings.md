@@ -63,7 +63,7 @@ Rank of the first expected chunk, per question (1 = top; >5 is a Recall@5 miss):
 
 - **multilingual-e5-large** — eliminated before measuring: 512-token limit, ~10–15% of chunks would be truncated.
 - **embeddinggemma** — 2 048-token limit; the longest chunks would not fit.
-- **OpenAI text-embedding-3-small** — hosted; left out by the learner's decision (local only). Revisit only if bge-m3 measurably fails in [[V4 - Question to Relevant Law]].
+- **OpenAI text-embedding-3-small** — hosted; left out by the learner's decision (local only). Revisit only if bge-m3 measurably fails in [[V4 - Evaluation]].
 - **Larger Qwen3-Embedding (4b/8b)** — 2 560 / 4 096 dimensions exceed pgvector's 2 000-dimension HNSW limit without `halfvec` or truncation; and the tokenizer cost stays.
 
 ## Used in
