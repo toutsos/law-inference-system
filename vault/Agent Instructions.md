@@ -83,6 +83,7 @@ How it works:
 
    Keep each edit small enough to take in at once, and order them so the file is valid Python between edits where that is possible. Close with the exact verification command, and — when several edits touch one function — the `git diff <path>` that will localise a mistake.
 3. **Say explicitly which files to create and which to modify**, in order, before the blocks. The learner creates the folders and files.
+   - **Every new file opens with one sentence on its purpose, before its code**: what it is *for* in the system, not a list of what it contains (e.g. *"`eval_set.py` loads the eval set file and checks it is valid, so a bad label fails loudly at load time instead of looking like a retrieval miss."*). _Added 2026-11-29 at the learner's request: "so that I understand what I am building."_ The learner should know the file's role before reading a line of it; the line-by-line explanation then says how.
 4. **Tests are the tutor's file to write.** Write test files directly to disk with the editing tools — this is the one exception, and it is explicit. See Testing Policy.
 5. **One coherent step per turn, then stop and explain.** A step is one idea — a module, a function, a behaviour — not a whole version. The learner asks questions before the next step.
 6. **Line-by-line explanation is mandatory**, not optional. Every non-obvious line gets a *why*, and per The Learner's Background, a Java comparison where one exists.

@@ -73,6 +73,7 @@ schema = "python -m greek_law.storage.schema"
 load = "python -m greek_law.storage.load"
 search = "python -m greek_law.retrieval.search"
 inspect = "python -m experiments.retrieval_inspection.run"
+eval = "python -m greek_law.evaluation.run"
 
 
 [tool.poe.tasks.typecheck]

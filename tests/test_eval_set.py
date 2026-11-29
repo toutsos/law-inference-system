@@ -17,6 +17,7 @@ from greek_law.evaluation.eval_set import (
     EvalSet,
     load_eval_set,
 )
+from greek_law.evaluation.metrics import covers
 from greek_law.ingestion.processed import DEFAULT_PROCESSED_DIR, read_chunks
 
 
@@ -131,9 +132,8 @@ def test_every_label_points_at_a_chunk_in_the_corpus() -> None:
     A label that resolves to nothing can never be hit, so it shows up as a
     permanent retrieval miss and looks like the retriever's fault. That happens
     after a typo, and also when re-ingestion renames keys (a parser fix that
-    renumbers an article). Ancestor matching is on whole path segments:
-    ``άρθρο-5`` covers ``άρθρο-5/παρ-1``, not ``άρθρο-50``. Step 2 will move this
-    rule into the metrics module; then this test should call it instead.
+    renumbers an article). Uses the metrics' own ``covers``, so "resolves"
+    here means exactly what "hit" means when scoring.
     """
     keys = {
         chunk.key
@@ -146,7 +146,7 @@ def test_every_label_points_at_a_chunk_in_the_corpus() -> None:
         f"{q.id}: {label}"
         for q in book.questions
         for label in q.expected_keys
-        if not any(key == label or key.startswith(label + "/") for key in keys)
+        if not any(covers(label, key) for key in keys)
     ]
 
     assert keys, "no processed chunks; run `poe ingest` first"
