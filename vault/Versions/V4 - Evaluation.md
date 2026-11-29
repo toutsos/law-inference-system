@@ -45,6 +45,26 @@ _Written by the learner at the end of the version, 3–5 bullets: what you would
 
 ## Notes
 
+### Results log
+
+Every row is a committed `evals/results/` file produced by a clean `poe eval` (`git_dirty=False`). Change one thing per row.
+
+| Run | Change | Commit | Hit@5 | R@5 | R@10 | MRR | baseline Hit@5 / MRR | practical Hit@5 / MRR |
+|---|---|---|---|---|---|---|---|---|
+| `2026-11-29T11-52-34Z` | **baseline**: PgVectorRetriever, bge-m3, exact search, depth 20 | `c287dd4` | 0.90 | 0.86 | 0.90 | 0.76 | 0.80 / 0.66 | 0.75 / 0.42 |
+
+Full baseline table (n: all 31, dev 17, baseline 10, practical 4):
+
+```
+                n  Hit@1  Hit@5 Hit@10 Hit@20    R@1    R@5   R@10   R@20    MRR
+all            31   0.68   0.90   0.94   0.94   0.61   0.86   0.90   0.92   0.76
+dev            17   0.82   1.00   1.00   1.00   0.76   1.00   1.00   1.00   0.90
+baseline       10   0.60   0.80   0.90   0.90   0.55   0.75   0.85   0.90   0.66
+practical       4   0.25   0.75   0.75   0.75   0.12   0.54   0.62   0.62   0.42
+```
+
+**Reading it (2026-11-29):** dev is perfect, which is the expected bias from the questions that chose bge-m3 in V3, so judge changes on the baseline and practical rows. Practical has n = 4, so one question moves it by 0.25: read it as a direction, not a measurement. Recall@20 (0.92) is below Hit@20 (0.94): some labels never appear even at depth 20, so raising k alone cannot fix them. That's input for step 3.
+
 ### Hand-off from V3 — 2026-11-29
 
 Read [[V3 - First RAG System]] → Notes → *Step 10 failure log* and *V3 review* before step 1. What V4 inherits:
