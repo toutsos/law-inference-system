@@ -1,11 +1,12 @@
 """The retrieval eval set: its schema rules and the committed file itself.
 
 The first tests build small sets in memory. ``test_the_committed_set_loads``
-reads ``evals/retrieval-v1.json`` and is fast. The last test is ``slow``: it
+reads ``evals/retrieval-v2.json`` and is fast. The last test is ``slow``: it
 opens the processed corpus and checks that every label points at something that
 exists.
 """
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,6 +19,7 @@ from greek_law.evaluation.eval_set import (
     load_eval_set,
 )
 from greek_law.evaluation.metrics import covers
+from greek_law.evaluation.run import EvalRun
 from greek_law.ingestion.processed import DEFAULT_PROCESSED_DIR, read_chunks
 
 
@@ -98,6 +100,33 @@ def test_a_misspelled_field_is_rejected() -> None:
         )
 
 
+def test_a_bare_key_is_read_as_a_requirement_with_one_alternative() -> None:
+    """``"key"`` and ``["key"]`` mean the same; both forms can be mixed.
+
+    Thirty of the questions have one place their answer lives, and writing
+    each as ``[["key"]]`` would bury the one question that has two. If the
+    conversion were lost, every bare key would fail to load, or (worse) be
+    iterated character by character, because in Python a str is itself a
+    sequence of one-character strings.
+    """
+    question = EvalQuestion.model_validate(
+        _question(expected_keys=["π.δ.62/2025/άρθρο-2", ["a", "b"]])
+    )
+
+    assert question.expected_keys == [["π.δ.62/2025/άρθρο-2"], ["a", "b"]]
+
+
+def test_a_requirement_with_no_alternatives_is_rejected() -> None:
+    """``[[]]`` is a requirement nothing can satisfy, so it fails to load.
+
+    It would count as a permanent miss that no retriever could ever fix,
+    capping Recall below 1.0 for a reason that has nothing to do with
+    retrieval.
+    """
+    with pytest.raises(ValidationError):
+        EvalQuestion.model_validate(_question(expected_keys=[[]]))
+
+
 def test_duplicate_question_ids_are_rejected() -> None:
     """Two questions with one id make every per-question result ambiguous.
 
@@ -112,7 +141,7 @@ def test_duplicate_question_ids_are_rejected() -> None:
 
 
 def test_the_committed_set_loads() -> None:
-    """``evals/retrieval-v1.json`` parses and passes every rule above.
+    """``evals/retrieval-v2.json`` parses and passes every rule above.
 
     The file is edited by hand. This is what turns a broken comma or a missing
     label into a failure in ``poe test`` rather than in the middle of an
@@ -120,9 +149,25 @@ def test_the_committed_set_loads() -> None:
     """
     book = load_eval_set(DEFAULT_EVAL_SET_PATH)
 
-    assert book.set_version == "retrieval-v1"
+    assert book.set_version == "retrieval-v2"
     assert len(book.questions) == 33
     assert sum(q.scorable for q in book.questions) == 31
+
+
+def test_a_retrieval_v1_result_file_still_loads() -> None:
+    """The committed v1 baseline reads back, its flat labels as requirements.
+
+    Result files are the record behind the numbers in the V4 note. If a schema
+    change made them unreadable, the baseline could no longer be re-scored or
+    re-read with ``poe misses``, and the history would exist only as copied
+    numbers.
+    """
+    path = Path("evals/results/2026-11-29T11-52-34Z.json")
+
+    run = EvalRun.model_validate_json(path.read_text(encoding="utf-8"))
+
+    assert run.config.set_version == "retrieval-v1"
+    assert run.questions[0].expected_keys == [["π.δ.62/2025/άρθρο-2/παρ-1"]]
 
 
 @pytest.mark.slow
@@ -145,7 +190,8 @@ def test_every_label_points_at_a_chunk_in_the_corpus() -> None:
     unresolved = [
         f"{q.id}: {label}"
         for q in book.questions
-        for label in q.expected_keys
+        for alternatives in q.expected_keys
+        for label in alternatives
         if not any(covers(label, key) for key in keys)
     ]
 

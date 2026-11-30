@@ -66,10 +66,35 @@ def test_label_ranks_gives_each_label_its_first_covering_position() -> None:
     ]
 
     ranks = label_ranks(
-        [_ART5, "ν.5110/2024/άρθρο-11/παρ-1", "ν.5110/2024/άρθρο-12"], retrieved
+        [[_ART5], ["ν.5110/2024/άρθρο-11/παρ-1"], ["ν.5110/2024/άρθρο-12"]], retrieved
     )
 
     assert ranks == [2, 3, None]
+
+
+def test_a_requirement_with_alternatives_takes_the_best_rank_among_them() -> None:
+    """Either the law's article or the statute's copy satisfies the requirement.
+
+    This is q02: άρθρο 5 and the statute's άρθρο έβδομο say the same thing.
+    Requiring a specific one of the two, as retrieval-v1 did, scored the
+    retriever as failing for finding the copy at rank 1.
+    """
+    retrieved = [
+        "ν.5110/2024/άρθρο-13/άρθρο-έβδομο",
+        "ν.5110/2024/άρθρο-9",
+        f"{_ART5}/παρ-2",
+    ]
+
+    ranks = label_ranks(
+        [
+            [f"{_ART5}/παρ-2", "ν.5110/2024/άρθρο-13/άρθρο-έβδομο"],
+            [f"{_ART5}/παρ-2", "ν.5110/2024/άρθρο-12"],
+            ["ν.5110/2024/άρθρο-12", "ν.5110/2024/άρθρο-14"],
+        ],
+        retrieved,
+    )
+
+    assert ranks == [1, 3, None]
 
 
 def test_hit_at_counts_any_label_and_includes_rank_k() -> None:

@@ -1,7 +1,7 @@
 """Retrieval metrics, computed from the rank at which each label was found.
 
-A rank is a 1-based position in the retrieved list, or ``None`` when the label
-was not retrieved at all. Every function here is a pure function of ranks, so
+A rank is a 1-based position in the retrieved list, or ``None`` when a
+requirement was not met at all. Every function here is a pure function of ranks, so
 the metrics can be tested on hand-written numbers and recomputed from a stored
 run without calling the retriever again.
 """
@@ -20,14 +20,20 @@ def covers(label: str, key: str) -> bool:
     return key == label or key.startswith(label + "/")
 
 
-def label_ranks(labels: Sequence[str], retrieved: Sequence[str]) -> list[int | None]:
-    """For each label, the rank of the first retrieved key it covers."""
+def label_ranks(
+    requirements: Sequence[list[str]], retrieved: Sequence[str]
+) -> list[int | None]:
+    """For each requirement, the rank of the first key any alternative covers."""
     return [
         next(
-            (rank for rank, key in enumerate(retrieved, start=1) if covers(label, key)),
+            (
+                rank
+                for rank, key in enumerate(retrieved, start=1)
+                if any(covers(label, key) for label in alternatives)
+            ),
             None,
         )
-        for label in labels
+        for alternatives in requirements
     ]
 
 

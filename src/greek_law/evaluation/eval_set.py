@@ -7,13 +7,37 @@ the question, instead of surfacing later as an unexplained retrieval miss.
 
 from collections import Counter
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
-DEFAULT_EVAL_SET_PATH = Path("evals/retrieval-v1.json")
+DEFAULT_EVAL_SET_PATH = Path("evals/retrieval-v2.json")
 
+# Where a question came from; metrics are reported per origin as well as overall.
+#   dev            d01–d17  embedding-dev-v1: chose the embedding model in V3,
+#                           so its scores are optimistic.
+#   baseline       q01–q10  n5110-2024-v1 (V1, frozen): never used for tuning.
+#   practical      p01–p04  retrieval-inspection-v1: everyday wording, the
+#                           hardest style for retrieval.
+#   out_of_corpus  x1–x2    retrieval-inspection-v1: the answer is not in the
+#                           corpus; unlabeled and excluded from the metrics.
 Origin = Literal["dev", "baseline", "practical", "out_of_corpus"]
+
+
+def _bare_key_is_one_alternative(value: object) -> object:
+    """Read ``"key"`` as ``["key"]``: a requirement with a single alternative."""
+    if isinstance(value, list):
+        return [[item] if isinstance(item, str) else item for item in value]
+    return value
+
+
+# What a question needs: one entry per requirement, each a list of alternative
+# keys, any one of which satisfies it. In the JSON a requirement with a single
+# alternative may be written as a bare key.
+Requirements = Annotated[
+    list[Annotated[list[str], Field(min_length=1)]],
+    BeforeValidator(_bare_key_is_one_alternative),
+]
 
 
 class EvalQuestion(BaseModel):
@@ -22,7 +46,8 @@ class EvalQuestion(BaseModel):
     A label is a chunk key or any ancestor of one: ``…/άρθρο-3`` is satisfied by
     a retrieved ``…/άρθρο-3/παρ-2``. Each question is labeled at the level that
     answers it: the article when the whole article answers, the paragraph when
-    one paragraph does.
+    one paragraph does. When the same content sits in two places (the law and
+    its ratified statute), both are alternatives of one requirement.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -30,7 +55,7 @@ class EvalQuestion(BaseModel):
     id: str
     origin: Origin
     text: str
-    expected_keys: list[str]
+    expected_keys: Requirements
 
     @model_validator(mode="after")
     def _labels_agree_with_origin(self) -> Self:

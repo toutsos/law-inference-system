@@ -12,7 +12,7 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 
 - [x] **1. Eval set: convert the 10 `n5110-2024-v1` questions and add 5–20 more, each labeled with the `SourceReference`s that should be retrieved** — _Why:_ labeling forces the real question — is "relevant" the article or the paragraph? — and that definition shapes every metric after it. Stored as data in the repo with the labeling criteria written down.
 - [x] **2. Recall@K and MRR by hand, run by one command (`poe eval`) that stores results together with their configuration (model, k, prompt version)** — ⚠️ _Match on the `SourceReference`, never on token overlap_ (V1's q04 «υπάγεται στον Α/ΓΕΕΘΑ» is correct inside an invented answer). _Why:_ Recall@K is the ceiling on answer quality, MRR says how large k must be; ~20 lines each, and a number without its configuration is noise. Record the **baseline** here.
-- [ ] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
+- [x] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
 - [ ] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
 - [ ] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration.
 - [ ] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict.
@@ -64,6 +64,25 @@ practical       4   0.25   0.75   0.75   0.75   0.12   0.54   0.62   0.62   0.42
 ```
 
 **Reading it (2026-11-29):** dev is perfect, which is the expected bias from the questions that chose bge-m3 in V3, so judge changes on the baseline and practical rows. Practical has n = 4, so one question moves it by 0.25: read it as a direction, not a measurement. Recall@20 (0.92) is below Hit@20 (0.94): some labels never appear even at depth 20, so raising k alone cannot fix them. That's input for step 3.
+
+### Error analysis of the baseline (step 3, 2026-11-30)
+
+Read from `evals/results/2026-11-29T11-52-34Z.misses.md` (`poe misses`): 6 of 31 questions, 9 labels outside the top 5. Diagnoses agreed with the learner.
+
+| q | missed → rank | diagnosis | category |
+|---|---|---|---|
+| q02 | 5/παρ-2 → 7 | Rank 1, statute άρθρο έβδομο, answers the whole question; law and statute repeat the same content | label incomplete (needs "any one of") |
+| q03 | 13/δέκατο-πέμπτο/παρ-1 → none | 2-line answer never names ΕΛΚΑΚ; longer paragraphs of the same article repeat the name and win | long names win over short answers |
+| q04 | 47 → 11, 48 → 8 | Άρθρα 1–2 (Σκοπός/Αντικείμενο) summarize the whole law; question never says "Πληροφορικής" | summary articles distract + key word missing |
+| p01 | 331 → none | 331 is notice periods, not money; the answer (333/παρ-1) was at rank 3 | label too broad |
+| p02 | 192 → 10 | 192 covers only continuous-operation shift businesses, narrower than the question | answer spread / label arguably too broad |
+| p04 | 546, 554, 558 → none | "χτυπήσω" shares no words with ατύχημα/παθών/αναγγελία; 554 is exactly the answer | everyday vs legal wording |
+
+**Categories:** label errors (~4 of 9 labels) · long names win over short answers (q03, q04) → step 4a: structural path in `embedding_text` · everyday vs legal wording (p04) → query rewriting, **not** fixable by V5 keyword search, which needs shared words · answer spread across provisions (p02) → accept · **broken words from PDF extraction** («περιπτώ σεις», «εργαζομέ νων», «ΕΡΓ ΑΝΗ»): no measured miss, but **debt for V5**, because keyword matching will fail on them.
+
+**Note:** the embedded text already includes the article title (`Chunk.header`); the missing piece is the structural path (Part/Chapter).
+
+**Lesson:** almost half the misses were in the labels. Label fixes after seeing results risk bending labels toward the retriever; the guard is to change a label only when the provision's text answers the question on its legal content, with the reason recorded.
 
 ### Hand-off from V3 — 2026-11-29
 

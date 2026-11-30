@@ -28,12 +28,15 @@ def _chunk(article: str, paragraph: str | None, text: str) -> Chunk:
 
 
 def _result(
-    id_: str, expected: list[str], ranks: list[int | None], retrieved: list[str]
+    id_: str,
+    expected: list[str] | list[list[str]],
+    ranks: list[int | None],
+    retrieved: list[str],
 ) -> QuestionResult:
     return QuestionResult(
         id=id_,
         origin="baseline",
-        expected_keys=expected,
+        expected_keys=[[e] if isinstance(e, str) else e for e in expected],
         label_ranks=ranks,
         retrieved_keys=retrieved,
     )
@@ -93,7 +96,7 @@ def test_a_miss_is_a_label_outside_the_top_k_or_not_found() -> None:
     """
     result = _result("q01", ["a", "b", "c", "d"], [5, 6, None, 1], [])
 
-    assert misses(result, k=5) == [("b", 6), ("c", None)]
+    assert misses(result, k=5) == [(["b"], 6), (["c"], None)]
 
 
 def test_a_question_with_no_misses_is_left_out_of_the_sheet() -> None:
@@ -132,6 +135,31 @@ def test_an_article_label_shows_every_chunk_it_covers_and_no_other() -> None:
     assert "Κείμενο 5 παρ. 1." in sheet
     assert "Κείμενο 5 παρ. 2." in sheet
     assert "Κείμενο 50 παρ. 1." not in sheet
+
+
+def test_a_missed_requirement_names_and_shows_every_alternative() -> None:
+    """Alternatives are listed with "or", and each one's text is shown.
+
+    Reading a q02-style miss means checking both places the content lives.
+    Showing only the first alternative would hide the one the retriever was
+    closest to.
+    """
+    run = _run(
+        [
+            _result(
+                "q01",
+                [["ν.5110/2024/άρθρο-3", "ν.5110/2024/άρθρο-5/παρ-2"]],
+                [None],
+                ["ν.5110/2024/άρθρο-9"],
+            )
+        ]
+    )
+
+    sheet = render(run, _book("q01"), _CHUNKS)
+
+    assert "`ν.5110/2024/άρθρο-3` or `ν.5110/2024/άρθρο-5/παρ-2`" in sheet
+    assert "Κείμενο άρθρου 3." in sheet
+    assert "Κείμενο 5 παρ. 2." in sheet
 
 
 def test_the_sheet_shows_the_text_of_what_ranked_at_the_top() -> None:

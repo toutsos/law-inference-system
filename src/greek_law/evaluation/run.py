@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict
 from greek_law.compositions import EMBEDDING_MODEL, build_retriever
 from greek_law.config import Settings
 from greek_law.embedding import EmbeddingError
-from greek_law.evaluation.eval_set import EvalSet, Origin, load_eval_set
+from greek_law.evaluation.eval_set import EvalSet, Origin, Requirements, load_eval_set
 from greek_law.evaluation.metrics import (
     hit_at,
     label_ranks,
@@ -40,7 +40,7 @@ class QuestionResult(BaseModel):
 
     id: str
     origin: Origin
-    expected_keys: list[str]
+    expected_keys: Requirements
     label_ranks: list[int | None]
     retrieved_keys: list[str]
 

@@ -21,11 +21,13 @@ from greek_law.retrieval import DEFAULT_K
 SHOWN_ABOVE = 3
 
 
-def misses(result: QuestionResult, k: int) -> list[tuple[str, int | None]]:
-    """The labels not found in the top ``k``, each with its rank."""
+def misses(result: QuestionResult, k: int) -> list[tuple[list[str], int | None]]:
+    """The requirements not met in the top ``k``, each with its rank."""
     return [
-        (label, rank)
-        for label, rank in zip(result.expected_keys, result.label_ranks, strict=True)
+        (requirement, rank)
+        for requirement, rank in zip(
+            result.expected_keys, result.label_ranks, strict=True
+        )
         if rank is None or rank > k
     ]
 
@@ -41,15 +43,17 @@ def _chunk_block(key: str, chunks: Mapping[str, Chunk]) -> list[str]:
 def _render_question(
     result: QuestionResult,
     text: str,
-    missed: Sequence[tuple[str, int | None]],
+    missed: Sequence[tuple[list[str], int | None]],
     chunks: Mapping[str, Chunk],
 ) -> list[str]:
     lines = [f"## {result.id} · {result.origin}", "", f"**Q:** {text}", ""]
-    for label, rank in missed:
+    for alternatives, rank in missed:
         where = "not in the top 20" if rank is None else f"rank {rank}"
-        lines += [f"### Missed: `{label}` ({where})", ""]
-        for key in [key for key in chunks if covers(label, key)]:
-            lines += _chunk_block(key, chunks)
+        named = " or ".join(f"`{label}`" for label in alternatives)
+        lines += [f"### Missed: {named} ({where})", ""]
+        for key in chunks:
+            if any(covers(label, key) for label in alternatives):
+                lines += _chunk_block(key, chunks)
     lines += [f"### Ranked at the top instead (top {SHOWN_ABOVE})", ""]
     for rank, key in enumerate(result.retrieved_keys[:SHOWN_ABOVE], start=1):
         lines += [f"**{rank}.**", *_chunk_block(key, chunks)]
