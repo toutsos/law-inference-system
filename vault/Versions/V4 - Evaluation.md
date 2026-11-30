@@ -53,6 +53,7 @@ Every row is a committed `evals/results/` file produced by a clean `poe eval` (`
 |---|---|---|---|---|---|---|---|---|
 | `2026-11-29T11-52-34Z` | **baseline**: PgVectorRetriever, bge-m3, exact search, depth 20 | `c287dd4` | 0.90 | 0.86 | 0.90 | 0.76 | 0.80 / 0.66 | 0.75 / 0.42 |
 | `2026-11-30T12-29-07Z` | **labels only → retrieval-v2** (q02 alternatives, p01 −331, p02 −192); retriever unchanged. **The baseline for step 4 experiments.** | `f1b286d` | 0.90 | 0.90 | 0.92 | 0.79 | 0.80 / 0.74 | 0.75 / 0.42 |
+| `2026-11-30T12-51-21Z` | **4a: container headings in `embedding_text`** (full path, broadest first) | `297acf4` | 0.90 | 0.89 | 0.90 | 0.78 | 0.80 / 0.71 | 0.75 / 0.46 |
 
 Full baseline table (n: all 31, dev 17, baseline 10, practical 4):
 
@@ -65,6 +66,18 @@ practical       4   0.25   0.75   0.75   0.75   0.12   0.54   0.62   0.62   0.42
 ```
 
 **Reading it (2026-11-29):** dev is perfect, which is the expected bias from the questions that chose bge-m3 in V3, so judge changes on the baseline and practical rows. Practical has n = 4, so one question moves it by 0.25: read it as a direction, not a measurement. Recall@20 (0.92) is below Hit@20 (0.94): some labels never appear even at depth 20, so raising k alone cannot fix them. That's input for step 3.
+
+### Experiment 4a: container headings in the embedded text (2026-11-30) — **hypothesis rejected**
+
+**Hypothesis (step 3):** q04's answer (άρθρο 47, two lines) is beaten by the law's summary articles 1–2; its chapter heading «ΣΥΣΤΑΣΗ ΚΟΙΝΟΥ ΣΩΜΑΤΟΣ ΠΛΗΡΟΦΟΡΙΚΗΣ ΣΤΙΣ ΕΝΟΠΛΕΣ ΔΥΝΑΜΕΙΣ» repeats the question's words, so embedding the path should lift it.
+
+**Result:** the target got **worse**: q04 ranks [11, 8] → [17, 12]. Overall flat to slightly worse (R@5 0.90 → 0.89, MRR 0.79 → 0.78). Per question, 5 moved up (d08, d17, q10, p01; d04 swapped) and 5 down (d01, d14, q02 [1,1]→[4,2], q04, p02's άρθρο 194 5→6). On 31 questions that is noise around zero, with the one targeted question moving the wrong way.
+
+**What took q04's places:** chunks from ΜΕΡΟΣ Β' «ΕΛΛΗΝΙΚΟ ΚΕΝΤΡΟ ΑΜΥΝΤΙΚΗΣ ΚΑΙΝΟΤΟΜΙΑΣ» (άρθρα 10, 12, 4, 8), whose heading shares no word with the question. So the effect is not word overlap. The likely reading, **not proven**: for a two-line chunk, two long all-caps heading lines (no accents, kerning splits) now make up most of the embedded text and pull its vector toward "generic heading", away from its own content. Similarity in embedding space is not keyword matching, and a plausible word-level story was not enough to predict it.
+
+**Lesson:** the per-question diff (`label_ranks` of two result files) showed what the aggregate hid: an average of ±0.01 was five gains and five losses, plus the target getting worse.
+
+**Guard:** before `poe load`, `poe eval` refused with «2136 of 2136 chunks are embedded from out-of-date text», which is the trap it was built for.
 
 ### Error analysis of the baseline (step 3, 2026-11-30)
 
