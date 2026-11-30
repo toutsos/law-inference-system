@@ -47,11 +47,12 @@ _Written by the learner at the end of the version, 3–5 bullets: what you would
 
 ### Results log
 
-Every row is a committed `evals/results/` file produced by a clean `poe eval` (`git_dirty=False`). Change one thing per row.
+Every row is a committed `evals/results/` file produced by a clean `poe eval` (`git_dirty=False`). Change one thing per row. Rows on different eval-set versions are not comparable: the v1 → v2 row measures the labels, not the retriever. With v2, the remaining misses are exactly the three real retrieval failures: q03, q04, p04.
 
 | Run | Change | Commit | Hit@5 | R@5 | R@10 | MRR | baseline Hit@5 / MRR | practical Hit@5 / MRR |
 |---|---|---|---|---|---|---|---|---|
 | `2026-11-29T11-52-34Z` | **baseline**: PgVectorRetriever, bge-m3, exact search, depth 20 | `c287dd4` | 0.90 | 0.86 | 0.90 | 0.76 | 0.80 / 0.66 | 0.75 / 0.42 |
+| `2026-11-30T12-29-07Z` | **labels only → retrieval-v2** (q02 alternatives, p01 −331, p02 −192); retriever unchanged. **The baseline for step 4 experiments.** | `f1b286d` | 0.90 | 0.90 | 0.92 | 0.79 | 0.80 / 0.74 | 0.75 / 0.42 |
 
 Full baseline table (n: all 31, dev 17, baseline 10, practical 4):
 
