@@ -276,8 +276,7 @@ def test_ingest_rebuilds_the_corpus_with_the_reports_every_step_measured(
     decree = reports["fek_a_121_2025.report.json"]
 
     assert (law.chunks, decree.chunks) == (259, 1877)
-    # 19 since V4 step 4a embeds the container headings (άρθρο 19 crosses 4 000).
-    assert (len(law.oversized), len(decree.oversized)) == (19, 7)
+    assert (len(law.oversized), len(decree.oversized)) == (18, 7)
     assert (law.refused_paragraph_markers, decree.refused_paragraph_markers) == (2, 23)
     assert (law.quoted_paragraph_markers, decree.quoted_paragraph_markers) == (172, 0)
     assert (law.residual_line_hyphens, decree.residual_line_hyphens) == (33, 60)

@@ -136,40 +136,6 @@ def test_the_embedding_text_opens_with_citation_and_article_title() -> None:
     )
 
 
-def test_the_embedding_text_opens_with_the_container_headings() -> None:
-    """Μέρος, then Κεφάλαιο, one line each, above the citation (V4 step 4a).
-
-    q04's answer is a two-line article; the words the question uses
-    («συστήνεται … Σώμα … Ένοπλες Δυνάμεις») are in its chapter heading. If
-    the headings came out in the wrong order, or a missing number printed as
-    «None», every vector in the corpus would carry the error.
-    """
-    act = _act(
-        Article(
-            number="47",
-            title="Σύσταση Κοινού Σώματος Πληροφορικής",
-            paragraphs=[Paragraph(number=None, text="Συστήνεται Κοινό Σώμα.")],
-        )
-    )
-    (chunk,) = _chunks(act)
-    placed = chunk.model_copy(
-        update={
-            "path": [
-                StructuralUnit(kind="ΜΕΡΟΣ", number="Δ’", title="ΙΔΡΥΣΗ ΤΜΗΜΑΤΟΣ"),
-                StructuralUnit(kind="ΚΕΦΑΛΑΙΟ", number=None, title="ΣΥΣΤΑΣΗ ΣΩΜΑΤΟΣ"),
-            ]
-        }
-    )
-
-    assert placed.embedding_text == (
-        "ΜΕΡΟΣ Δ’ ΙΔΡΥΣΗ ΤΜΗΜΑΤΟΣ\n"
-        "ΚΕΦΑΛΑΙΟ ΣΥΣΤΑΣΗ ΣΩΜΑΤΟΣ\n"
-        f"{chunk.header}\n"
-        "\n"
-        "Συστήνεται Κοινό Σώμα."
-    )
-
-
 def test_an_article_without_a_title_gets_a_citation_only_header() -> None:
     """No title means no title line — never the string «None».
 
@@ -362,9 +328,7 @@ def test_the_corpus_chunks_at_the_sizes_it_was_measured_at() -> None:
     """2 136 chunks, 25 of them oversized, no key used twice.
 
     Pins the numbers the step 6 decision was taken on: 259 + 1 877 paragraphs
-    and 18 + 7 over the limit, 19 + 7 since V4 step 4a put the container
-    headings into the embedding text (V3 sends ``truncate: false``, so a text
-    over the model's real limit fails the load instead of being cut). A duplicate key is the serious failure — V3
+    and 18 + 7 over the limit. A duplicate key is the serious failure — V3
     upserts on it, so two provisions sharing one would silently overwrite each
     other, and the καταστατικό's articles are where it would happen first.
     """
@@ -375,7 +339,7 @@ def test_the_corpus_chunks_at_the_sizes_it_was_measured_at() -> None:
         "fek_a_121_2025": 1877,
     }
     assert {document: len(oversized_chunks(c)) for document, c in chunks.items()} == {
-        "fek_a_75_2024": 19,
+        "fek_a_75_2024": 18,
         "fek_a_121_2025": 7,
     }
     for document_chunks in chunks.values():

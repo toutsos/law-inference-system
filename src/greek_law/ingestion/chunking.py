@@ -8,9 +8,8 @@ give up. See the step 6 decision in the V2 note.
 
 A paragraph alone can be a poor thing to embed: «2. Η παρ. 1 ισχύει από
 1.1.2025.» says nothing about its subject. So the text that gets embedded opens
-with the headings of the containers it sits in (Μέρος, Κεφάλαιο, …) and a header
-naming the provision and its article's title, while the text that gets *shown*
-stays exactly as the gazette printed it.
+with a header naming the provision and its article's title, while the text
+that gets *shown* stays exactly as the gazette printed it.
 
 Each chunk also says which corpus document it came from — the manifest ``id``,
 which leads to the PDF's URL and SHA-256 — and where it sits in the act's
@@ -70,17 +69,8 @@ class Chunk(BaseModel):
 
     @property
     def embedding_text(self) -> str:
-        """What is embedded: container headings, the header, the paragraph.
-
-        Headings come broadest first, one per line, then the header, a blank
-        line, and the paragraph as printed (V4 step 4a).
-        """
-        return "\n".join([*map(_heading, self.path), self.header, "", self.text])
-
-
-def _heading(unit: StructuralUnit) -> str:
-    """«ΚΕΦΑΛΑΙΟ Β’ ΣΥΣΤΑΣΗ …», leaving out the parts the parser did not find."""
-    return " ".join(part for part in (unit.kind, unit.number, unit.title) if part)
+        """What V3 embeds: the header, a blank line, the paragraph as printed."""
+        return f"{self.header}\n\n{self.text}"
 
 
 def chunk_act(act: Act, document: CorpusDocument) -> list[Chunk]:

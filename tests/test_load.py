@@ -15,7 +15,7 @@ from typing import Any
 import psycopg
 import pytest
 
-from greek_law.domain import ActIdentity, SourceReference, StructuralUnit
+from greek_law.domain import ActIdentity, SourceReference
 from greek_law.embedding import EmbeddingUnavailableError
 from greek_law.ingestion.chunking import Chunk
 from greek_law.storage.load import (
@@ -159,28 +159,6 @@ def test_a_metadata_change_rewrites_the_json_without_re_embedding(
     assert Chunk.model_validate(stored[0]) == moved
     assert embedder.calls == []
     assert report.rewritten == 1
-
-
-@pytest.mark.db
-def test_a_path_change_re_embeds_the_chunk(
-    isolated_conn: psycopg.Connection[Any],
-) -> None:
-    """Since V4 step 4a the headings are embedded, so a new path is a new vector.
-
-    Fixing a heading (say, V2's «ΕΡΓ ΑΣΙΑ» kerning split) changes what the
-    model sees. A loader that treated ``path`` as metadata would keep the old
-    vector, and retrieval would go on matching the broken heading.
-    """
-    original = _chunk("1")
-    load(isolated_conn, [original], FakeEmbedder())
-    moved = original.model_copy(
-        update={"path": [StructuralUnit(kind="ΜΕΡΟΣ", number="Α’", title="ΕΡΓΑΣΙΑ")]}
-    )
-    embedder = FakeEmbedder()
-
-    load(isolated_conn, [moved], embedder)
-
-    assert embedder.calls == [[moved.embedding_text]]
 
 
 @pytest.mark.db
