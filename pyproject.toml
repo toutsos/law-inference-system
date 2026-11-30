@@ -74,6 +74,7 @@ load = "python -m greek_law.storage.load"
 search = "python -m greek_law.retrieval.search"
 inspect = "python -m experiments.retrieval_inspection.run"
 eval = "python -m greek_law.evaluation.run"
+misses = "python -m greek_law.evaluation.misses"
 
 
 [tool.poe.tasks.typecheck]
