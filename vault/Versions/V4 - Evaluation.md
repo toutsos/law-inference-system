@@ -79,6 +79,8 @@ practical       4   0.25   0.75   0.75   0.75   0.12   0.54   0.62   0.62   0.42
 
 **Guard:** before `poe load`, `poe eval` refused with «2136 of 2136 chunks are embedded from out-of-date text», which is the trap it was built for.
 
+**Reverted** in `83a58cb` and re-loaded. The re-run `2026-11-30T12-57-29Z` matches the v2 baseline exactly (31 of 31 questions: same ranks, same 20 retrieved keys), so the pipeline is deterministic and the revert restored the baseline state. That is also what makes a ±0.01 difference meaningful at all: there is no run-to-run noise in retrieval, only the change.
+
 ### Error analysis of the baseline (step 3, 2026-11-30)
 
 Read from `evals/results/2026-11-29T11-52-34Z.misses.md` (`poe misses`): 6 of 31 questions, 9 labels outside the top 5. Diagnoses agreed with the learner.
