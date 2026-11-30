@@ -13,7 +13,7 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 - [x] **1. Eval set: convert the 10 `n5110-2024-v1` questions and add 5–20 more, each labeled with the `SourceReference`s that should be retrieved** — _Why:_ labeling forces the real question — is "relevant" the article or the paragraph? — and that definition shapes every metric after it. Stored as data in the repo with the labeling criteria written down.
 - [x] **2. Recall@K and MRR by hand, run by one command (`poe eval`) that stores results together with their configuration (model, k, prompt version)** — ⚠️ _Match on the `SourceReference`, never on token overlap_ (V1's q04 «υπάγεται στον Α/ΓΕΕΘΑ» is correct inside an invented answer). _Why:_ Recall@K is the ceiling on answer quality, MRR says how large k must be; ~20 lines each, and a number without its configuration is noise. Record the **baseline** here.
 - [x] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
-- [ ] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
+- [x] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
 - [ ] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration.
 - [ ] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict.
 
@@ -66,6 +66,27 @@ practical       4   0.25   0.75   0.75   0.75   0.12   0.54   0.62   0.62   0.42
 ```
 
 **Reading it (2026-11-29):** dev is perfect, which is the expected bias from the questions that chose bge-m3 in V3, so judge changes on the baseline and practical rows. Practical has n = 4, so one question moves it by 0.25: read it as a direction, not a measurement. Recall@20 (0.92) is below Hit@20 (0.94): some labels never appear even at depth 20, so raising k alone cannot fix them. That's input for step 3.
+
+### Experiment 4b: LLM query rewriting (2026-11-30) — **probed, not pursued** (learner's choice: option C)
+
+**Hypothesis (step 3):** p04 fails on everyday vs legal wording («χτυπήσω» vs ατύχημα/αναγγελία); an LLM rewrite of the question into legal terms should bridge it.
+
+**Probe** (throwaway script; krikri via `build_client`, temperature 0.5; 7 questions, 2 rewrites each, searching with the rewrite alone):
+
+| q | ranks before → after (try 1 / try 2) | note |
+|---|---|---|
+| p01 | [3] → [3] / [9] | |
+| p02 | [3, 4] → [10, 2] / [12, 1] | try 2 turned Σάββατο into Κυριακή |
+| p04 | [—, —, —] → [7, —, —] / [—, —, —] | the target: reached once |
+| q04 | [11, 8] → [—, —] / [5, 17] | try 1 **invented** «Σώμα Ελέγχου … Τεχνητής Νοημοσύνης» |
+| d01 | [1] → [3] / [2] | already worked; got worse |
+| q09 | [1] → [1] / [1] | |
+
+**Findings:** (1) a rewrite *can* reach what the original cannot (p04 rank 7, once); (2) replacing the question hurts questions that already worked; (3) the model changes the meaning (Saturday → Sunday) or invents entities, which is worse than no rewrite; (4) rewrites differ between tries, so retrieval would lose its determinism; (5) about 1 s per question warm, 6 s cold, and output needs cleaning («Ερώτημα αναζήτησης: …»).
+
+**Decision:** not built. The design the evidence pointed to (keep the original and *merge* it with the rewrite via RRF, temperature 0, measured over 3 runs) was judged not worth the time against what the probe showed for this small local model. The everyday-wording failure (p04) stays open. Candidates later: RRF fusion in V5 (built anyway for hybrid), a stronger rewrite model, or HyDE.
+
+**Step 4 outcome:** two loops run. 4a measured and rejected; 4b probed and stopped. The retriever is unchanged from the v2 baseline. The transferable result is the method (hypothesis → one change → per-question comparison → keep or revert), and the knowledge that **neither plausible fix worked here**.
 
 ### Experiment 4a: container headings in the embedded text (2026-11-30) — **hypothesis rejected**
 
