@@ -15,13 +15,14 @@ from typing import Any
 import psycopg
 import pytest
 
-from greek_law.domain import ActIdentity, SourceReference, StructuralUnit
+from greek_law.domain import ActIdentity, SourceReference
 from greek_law.embedding import EmbeddingUnavailableError
 from greek_law.ingestion.chunking import Chunk
 from greek_law.storage.load import (
     check_unique_keys,
     load,
     read_corpus,
+    stale_keys,
     text_hash,
 )
 from greek_law.storage.schema import EMBEDDING_DIMENSIONS
@@ -139,17 +140,16 @@ def test_only_a_changed_chunk_is_re_embedded(
 def test_a_metadata_change_rewrites_the_json_without_re_embedding(
     isolated_conn: psycopg.Connection[Any],
 ) -> None:
-    """A changed ``path`` reaches the stored chunk; the vector is kept.
+    """A changed ``document_id`` reaches the stored chunk; the vector is kept.
 
-    ``path`` is not in ``embedding_text``, so the hash does not change. A
-    loader that skipped on the hash alone would leave the old JSON — say, a
-    ΜΕΡΟΣ title with V2's kerning split still in it — in the table forever.
+    ``document_id`` is not in ``embedding_text``, so the hash does not change. A
+    loader that skipped on the hash alone would leave the old JSON (a stale
+    link to the source PDF) in the table forever. Until V4 step 4a this test
+    used ``path``, which is now embedded; see the next test.
     """
     original = _chunk("1")
     load(isolated_conn, [original], FakeEmbedder())
-    moved = original.model_copy(
-        update={"path": [StructuralUnit(kind="ΜΕΡΟΣ", number="Α’", title="ΕΡΓΑΣΙΑ")]}
-    )
+    moved = original.model_copy(update={"document_id": "fek_a_121_2025_v2"})
     embedder = FakeEmbedder()
 
     report = load(isolated_conn, [moved], embedder)
@@ -159,6 +159,47 @@ def test_a_metadata_change_rewrites_the_json_without_re_embedding(
     assert Chunk.model_validate(stored[0]) == moved
     assert embedder.calls == []
     assert report.rewritten == 1
+
+
+@pytest.mark.db
+def test_a_freshly_loaded_table_has_no_stale_keys(
+    isolated_conn: psycopg.Connection[Any],
+) -> None:
+    """Right after ``load``, every chunk's stored hash matches its text.
+
+    This is the state ``poe eval`` requires. If ``stale_keys`` hashed
+    differently from ``load`` (say, ``text`` instead of ``embedding_text``),
+    every eval would be refused even on a correct table.
+    """
+    chunks = [_chunk("1"), _chunk("2")]
+    load(isolated_conn, chunks, FakeEmbedder())
+
+    assert stale_keys(isolated_conn, chunks, "bge-m3") == []
+
+
+@pytest.mark.db
+def test_stale_keys_finds_changed_text_missing_rows_and_other_models(
+    isolated_conn: psycopg.Connection[Any],
+) -> None:
+    """Three ways a table can lag the code, each reported by key.
+
+    Changed embedding text (code edited, ``poe load`` not run: the step 4a
+    trap), a chunk with no row at all, and a table embedded by a different
+    model. In each case an eval would measure vectors of something other than
+    what the current code embeds, and record the new commit as their source.
+    """
+    loaded = [_chunk("1"), _chunk("2")]
+    load(isolated_conn, loaded, FakeEmbedder())
+    edited = loaded[0].model_copy(update={"text": "Νέο κείμενο."})
+    never_loaded = _chunk("3")
+
+    assert stale_keys(isolated_conn, [edited, loaded[1], never_loaded], "bge-m3") == [
+        edited.key,
+        never_loaded.key,
+    ]
+    assert stale_keys(isolated_conn, loaded, "other-model") == sorted(
+        c.key for c in loaded
+    )
 
 
 @pytest.mark.db

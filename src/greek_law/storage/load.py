@@ -5,7 +5,7 @@ as running it once, and the second run makes no embedding call at all.
 
 - **Skip what is unchanged.** A row whose ``embedded_text_hash`` and
   ``embedding_model`` match is not re-embedded. If only the chunk's metadata
-  changed (its ``path``, say), the JSON is rewritten and the vector kept.
+  changed (its ``document_id``, say), the JSON is rewritten and the vector kept.
 - **Commit per batch.** Each batch is embedded, upserted and committed on its
   own, so a crash keeps the finished batches and the next run resumes.
 - **Prune last, and only inside the loaded documents.** Rows whose key this
@@ -18,7 +18,7 @@ import hashlib
 import sys
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import batched
 from pathlib import Path
@@ -72,6 +72,25 @@ class LoadReport:
 def text_hash(chunk: Chunk) -> str:
     """sha256 of exactly the text the embedder sees — header included."""
     return hashlib.sha256(chunk.embedding_text.encode("utf-8")).hexdigest()
+
+
+def stale_keys(
+    conn: psycopg.Connection[Any], chunks: Sequence[Chunk], model: str
+) -> list[str]:
+    """Keys whose stored vector was not made from the chunk's current text.
+
+    A chunk is stale when it has no row for ``model``, or its row's
+    ``embedded_text_hash`` differs from the hash of what the current code would
+    embed. Anything measured against a stale table measures the old text.
+    """
+    stored: dict[str, str] = {
+        key: digest
+        for key, digest in conn.execute(
+            "SELECT key, embedded_text_hash FROM chunks WHERE embedding_model = %s",
+            (model,),
+        )
+    }
+    return sorted(c.key for c in chunks if stored.get(c.key) != text_hash(c))
 
 
 def read_corpus(directory: Path) -> list[Chunk]:

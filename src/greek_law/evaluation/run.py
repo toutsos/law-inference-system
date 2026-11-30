@@ -26,7 +26,9 @@ from greek_law.evaluation.metrics import (
     recall_at,
     reciprocal_rank,
 )
+from greek_law.ingestion.processed import DEFAULT_PROCESSED_DIR
 from greek_law.retrieval import NoEmbeddingsError, Retriever
+from greek_law.storage.load import read_corpus, stale_keys
 
 RESULTS_DIR = Path("evals/results")
 DEPTH = 20
@@ -126,8 +128,18 @@ def main() -> int:
     settings = Settings()
     started = datetime.now(UTC).replace(microsecond=0)
     commit, dirty = git_state()
+    chunks = read_corpus(DEFAULT_PROCESSED_DIR)
     try:
         with psycopg.connect(str(settings.database_url)) as conn:
+            stale = stale_keys(conn, chunks, EMBEDDING_MODEL)
+            if stale:
+                print(
+                    f"eval refused: {len(stale)} of {len(chunks)} chunks are "
+                    f"embedded from out-of-date text (first: {stale[0]}); "
+                    "run `poe load` first",
+                    file=sys.stderr,
+                )
+                return 1
             retriever = build_retriever(settings, conn)
             results = evaluate(book, retriever, DEPTH)
     except (EmbeddingError, NoEmbeddingsError) as error:
