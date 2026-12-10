@@ -20,7 +20,7 @@ from greek_law.retrieval.retriever import (
 )
 
 _SEARCH = """
-    SELECT chunk, embedding <=> %(query)s AS distance
+    SELECT chunk, 1 - (embedding <=> %(query)s) AS score
     FROM chunks
     WHERE embedding_model = %(model)s
     ORDER BY embedding <=> %(query)s
@@ -56,6 +56,6 @@ class PgVectorRetriever:
                 f"no chunks embedded with {self._embedder.model}; run `poe load`"
             )
         return [
-            RetrievedChunk(chunk=Chunk.model_validate(chunk), distance=distance)
-            for chunk, distance in rows
+            RetrievedChunk(chunk=Chunk.model_validate(chunk), score=score)
+            for chunk, score in rows
         ]

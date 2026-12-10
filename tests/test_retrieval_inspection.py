@@ -37,7 +37,7 @@ _RUN: dict[str, Any] = {
 
 
 def _hits(n: int) -> list[RetrievedChunk]:
-    """``n`` hits, nearest first: article 501 at 0.101, 502 at 0.102, …"""
+    """``n`` hits: article 501 scored 0.101, 502 scored 0.102, …"""
     return [
         RetrievedChunk(
             chunk=Chunk(
@@ -46,7 +46,7 @@ def _hits(n: int) -> list[RetrievedChunk]:
                 article_title=f"Τίτλος {500 + rank}",
                 text=f"Κείμενο του άρθρου {500 + rank}.",
             ),
-            distance=0.1 + rank / 1000,
+            score=0.1 + rank / 1000,
         )
         for rank in range(1, n + 1)
     ]
@@ -103,7 +103,7 @@ def test_only_the_out_of_corpus_questions_expect_nothing() -> None:
 
 
 def test_sheet_lists_every_hit_in_rank_order() -> None:
-    """All k hits appear in the table, nearest first, with their distance.
+    """All k hits appear in the table, in rank order, with their score.
 
     Ranks 6–10 are on the sheet only to show *where* a provision landed when
     it missed the top 5 — the evidence for or against changing k. If the
@@ -133,12 +133,12 @@ def test_only_the_top_hits_carry_full_text() -> None:
         assert f"Κείμενο του άρθρου {500 + rank}." not in sheet
 
 
-def test_the_record_keeps_rank_key_and_distance() -> None:
-    """The JSON record stores, per hit, its rank, chunk key, citation, distance.
+def test_the_record_keeps_rank_key_and_score() -> None:
+    """The JSON record stores, per hit, its rank, chunk key, citation, score.
 
     The JSON is the "before" V5's hybrid search will be compared against. The
     key is what a later run can be joined on (citations are prose and may be
-    re-worded); without the distance, a comparison could say *that* a hit
+    re-worded); without the score, a comparison could say *that* a hit
     moved but not by how much.
     """
     record = to_record(_ENTRY, _hits(2))
@@ -150,6 +150,6 @@ def test_the_record_keeps_rank_key_and_distance() -> None:
         "rank": 1,
         "key": "π.δ.62/2025/άρθρο-501",
         "citation": "π.δ. 62/2025, άρθρο 501",
-        "distance": 0.101,
+        "score": 0.101,
     }
     assert record["hits"][1]["rank"] == 2

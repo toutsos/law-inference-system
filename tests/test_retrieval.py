@@ -76,16 +76,17 @@ def _load_at(
     load(conn, [chunk for chunk, _ in placed], AngleEmbedder(angles, model=model))
 
 
-def test_results_come_nearest_first_with_their_cosine_distances(
+def test_results_come_nearest_first_with_their_cosine_similarity(
     isolated_conn: psycopg.Connection[Any],
 ) -> None:
-    """Chunks at 80°, 10° and 40° come back as 10°, 40°, 80°, with 1 - cos(angle).
+    """Chunks at 80°, 10° and 40° come back as 10°, 40°, 80°, scored cos(angle).
 
     Loaded in a scrambled order so that "came back in insertion order" cannot
     pass by accident. Catches a missing or reversed ``ORDER BY`` (the farthest
     chunk first — retrieval would hand the LLM the *least* relevant law), and
     the wrong operator: ``<#>`` returns the *negative* inner product, and
-    ``<->`` Euclidean distance, so either would fail the distance check.
+    ``<->`` Euclidean distance, so either would fail the score check. The score
+    is ``1 - cosine distance``, so bigger is nearer, like every retriever's.
     """
     far, near, middle = _chunk("80"), _chunk("10"), _chunk("40")
     _load_at(isolated_conn, [(far, 80), (near, 10), (middle, 40)])
@@ -94,8 +95,8 @@ def test_results_come_nearest_first_with_their_cosine_distances(
     hits = retriever.retrieve(QUESTION, k=3)
 
     assert [hit.chunk for hit in hits] == [near, middle, far]
-    assert [hit.distance for hit in hits] == pytest.approx(
-        [1 - math.cos(math.radians(a)) for a in (10, 40, 80)], abs=1e-6
+    assert [hit.score for hit in hits] == pytest.approx(
+        [math.cos(math.radians(a)) for a in (10, 40, 80)], abs=1e-6
     )
 
 

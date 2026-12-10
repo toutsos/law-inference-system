@@ -27,7 +27,7 @@ _A_RESPONSE = ChatResponse(
 )
 
 
-def _hit(article: str, distance: float) -> RetrievedChunk:
+def _hit(article: str, score: float) -> RetrievedChunk:
     return RetrievedChunk(
         chunk=Chunk(
             document_id="test_doc",
@@ -35,7 +35,7 @@ def _hit(article: str, distance: float) -> RetrievedChunk:
             article_title=None,
             text=f"Κείμενο του άρθρου {article}.",
         ),
-        distance=distance,
+        score=score,
     )
 
 

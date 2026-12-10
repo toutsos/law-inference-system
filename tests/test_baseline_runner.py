@@ -140,7 +140,7 @@ def test_the_questions_file_is_utf8_greek_not_escaped_ascii() -> None:
     assert json.loads(raw)["questions"]
 
 
-def _hit(article: str, distance: float) -> RetrievedChunk:
+def _hit(article: str, score: float) -> RetrievedChunk:
     return RetrievedChunk(
         chunk=Chunk(
             document_id="test_doc",
@@ -151,7 +151,7 @@ def _hit(article: str, distance: float) -> RetrievedChunk:
             ),
             text=f"Κείμενο του άρθρου {article}.",
         ),
-        distance=distance,
+        score=score,
     )
 
 

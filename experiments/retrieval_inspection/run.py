@@ -1,7 +1,7 @@
 """Inspect retrieval by eye: every question in questions.json, no LLM.
 
 V3 step 6. Writes two files per run under results/, with the same stem:
-the JSON is the measurement (rank, key, distance per hit — V5's "before"),
+the JSON is the measurement (rank, key, score per hit — V5's "before"),
 the Markdown is the sheet a human reads. Neither is ever hand-edited; the
 findings go in the V3 note.
 
@@ -53,7 +53,7 @@ def to_record(entry: dict[str, Any], hits: list[RetrievedChunk]) -> dict[str, An
                 "rank": rank,
                 "key": hit.chunk.key,
                 "citation": hit.chunk.source.citation,
-                "distance": round(hit.distance, 4),
+                "score": round(hit.score, 4),
             }
             for rank, hit in enumerate(hits, start=1)
         ],
@@ -72,12 +72,12 @@ def _render_question(
     lines = [f"## {entry['id']} — {entry['text']}", "", f"**Expected:** {expected}"]
     if entry.get("note"):
         lines.append(f"*{entry['note']}*")
-    lines += ["", "| # | distance | citation | article title |", "|---|---|---|---|"]
+    lines += ["", "| # | score | citation | article title |", "|---|---|---|---|"]
     for rank, hit in enumerate(hits, start=1):
         citation = hit.chunk.source.citation
         title = hit.chunk.article_title
         lines.append(
-            f"| {rank} | {hit.distance:.4f} | {_cell(citation)} | {_cell(title)} |"
+            f"| {rank} | {hit.score:.4f} | {_cell(citation)} | {_cell(title)} |"
         )
     lines += [
         "",

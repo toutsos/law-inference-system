@@ -30,7 +30,7 @@ def _hit(article: str, paragraph: str) -> RetrievedChunk:
             article_title=None,
             text=f"Κείμενο του άρθρου {article}.",
         ),
-        distance=0.3,
+        score=0.3,
     )
 
 

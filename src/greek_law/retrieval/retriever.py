@@ -16,15 +16,17 @@ DEFAULT_K = 5
 
 
 class RetrievedChunk(BaseModel):
-    """One hit: the chunk as stored, and its cosine distance from the question.
+    """One hit: the chunk as stored, and how well it matches the question.
 
-    0 is the same direction, 1 unrelated, 2 opposite. Smaller is nearer.
+    ``score`` is the retriever's own measure, always bigger-is-better, and is
+    comparable only between hits of the same retriever: cosine similarity for
+    the vector search, BM25 for the lexical one. Fusion uses ranks, not scores.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     chunk: Chunk
-    distance: float
+    score: float
 
 
 class Retriever(Protocol):

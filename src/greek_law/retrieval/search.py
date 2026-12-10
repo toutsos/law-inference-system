@@ -15,9 +15,9 @@ from greek_law.retrieval.retriever import DEFAULT_K, NoEmbeddingsError, Retrieve
 
 
 def format_hit(rank: int, hit: RetrievedChunk) -> str:
-    """Rank, distance and citation on one line; the law as printed below it."""
+    """Rank, score and citation on one line; the law as printed below it."""
     chunk = hit.chunk
-    heading = f"{rank}. [{hit.distance:.4f}] {chunk.source.citation}"
+    heading = f"{rank}. [{hit.score:.4f}] {chunk.source.citation}"
     if chunk.article_title is not None:
         heading += f" — {chunk.article_title}"
     return f"{heading}\n{chunk.text}\n"

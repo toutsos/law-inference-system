@@ -61,7 +61,7 @@ class _FixedRetriever:
         self._chunks = chunks
 
     def retrieve(self, question: str, k: int = DEFAULT_K) -> list[RetrievedChunk]:
-        return [RetrievedChunk(chunk=c, distance=0.3) for c in self._chunks[:k]]
+        return [RetrievedChunk(chunk=c, score=0.3) for c in self._chunks[:k]]
 
 
 def _record(qid: str, sources: list[str]) -> dict[str, Any]:

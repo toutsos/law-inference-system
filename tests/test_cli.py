@@ -35,7 +35,7 @@ _A_HIT = RetrievedChunk(
         ),
         text="Κείμενο.",
     ),
-    distance=0.34,
+    score=0.34,
 )
 
 
