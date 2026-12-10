@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = PostgresDsn(
         "postgresql://greek_law:greek_law@localhost:5432/greek_law"
     )
-    judge_base_url: str = "http://localhost:8000/v1"
+    judge_base_url: str = "http://localhost:8000/v1"  # oLMX server
+    # JUDGE_BASE_URL=http://localhost:11435/v1 # Ollama Server
     judge_model: str = "Qwen4-35B-A3B-oQ4e-mtp"
+    # JUDGE_MODEL=qwen3:30b
     judge_api_key: SecretStr | None = None
