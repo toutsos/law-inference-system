@@ -38,4 +38,18 @@ _Written by the learner at the end of the version, 3–5 bullets._
 
 ## Notes
 
-_Freeform notes, gotchas, links, technical debt._
+### Results log (eval set retrieval-v3)
+
+| Run | Change | Hit@5 | R@5 | MRR | reference Hit@5 / MRR |
+|---|---|---|---|---|---|
+| `2026-12-10T13-08-59Z` | **v3 baseline**: PgVectorRetriever, bge-m3 (unchanged from V4) | 0.81 | 0.81 | 0.69 | 0.33 / 0.21 |
+
+Old 31 questions identical to the v2 run `2026-11-30T12-29-07Z` (same ranks, same 20 keys). reference: r05 rank 1, r06 rank 4, r01–r04 not in top 20.
+
+### Step 2 probe: Postgres ranking (2026-12-10)
+
+- `greek` config has **no stopwords**: «Τι ορίζει το άρθρο 58 του ν. 5110/2024;» → `τι & ορ & το & αρθρ & 58 & τ & ν & 5110/2024`. With AND (plainto_tsquery): **0 matches** in 2 136 chunks.
+- OR over the text alone: top 5 = άρθρα 30, 27, 18, 17, 69 — the number 58 is not in the text, only in the citation.
+- OR over citation + title + text: same wrong top 5.
+- Even hand-removing the stopwords (`αρθρ | 58 | 5110/2024`), `ts_rank` puts άρθρα 30 and 29 first, 58 at 3–5: **`ts_rank` counts term frequency but has no IDF**, so a word in every chunk («άρθρο») weighs as much as a rare one («58»). That is the gap BM25 closes.
+
