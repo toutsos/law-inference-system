@@ -1,6 +1,15 @@
 # Eval sets
 
-## retrieval-v2.json (current)
+## retrieval-v3.json (current)
+
+**Changes from retrieval-v2** (2026-12-10, V5): six questions added, origin
+`reference`, r01–r06, each naming an article or paragraph by number. The 33
+v2 questions and their labels are unchanged, so their per-origin rows stay
+comparable with v2 runs. Why: vector search missed all three exact references
+probed at the V5 kickoff (e.g. «άρθρο 58 του ν. 5110/2024» → 78, 78, 81, 2, 82),
+and v2 had no question of that kind, so the weakness was invisible.
+
+## retrieval-v2.json
 
 33 questions over the corpus (ν. 5110/2024, π.δ. 62/2025), each labeled with the
 chunk keys a good retriever should return. Schema: `greek_law.evaluation.eval_set`.
@@ -40,6 +49,7 @@ duty, not what the injured worker should do.
 | baseline      | q01–q10 | n5110-2024-v1 (frozen)  |                                             |
 | practical     | p01–p04 | retrieval-inspection-v1 | everyday phrasing                           |
 | out_of_corpus | x1–x2   | retrieval-inspection-v1 | not scored                                  |
+| reference     | r01–r06 | retrieval-v3 (V5)       | exact article/paragraph references          |
 
 **Changing a label** means a new `set_version`. Numbers measured on different
 versions of the set are not comparable.

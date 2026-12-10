@@ -11,7 +11,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, model_validator
 
-DEFAULT_EVAL_SET_PATH = Path("evals/retrieval-v2.json")
+DEFAULT_EVAL_SET_PATH = Path("evals/retrieval-v3.json")
 
 # Where a question came from; metrics are reported per origin as well as overall.
 #   dev            d01–d17  embedding-dev-v1: chose the embedding model in V3,
@@ -21,7 +21,9 @@ DEFAULT_EVAL_SET_PATH = Path("evals/retrieval-v2.json")
 #                           hardest style for retrieval.
 #   out_of_corpus  x1–x2    retrieval-inspection-v1: the answer is not in the
 #                           corpus; unlabeled and excluded from the metrics.
-Origin = Literal["dev", "baseline", "practical", "out_of_corpus"]
+#   reference      r01–r06  retrieval-v3 (V5): names an article or paragraph
+#                           by number; the case vector search misses.
+Origin = Literal["dev", "baseline", "practical", "out_of_corpus", "reference"]
 
 
 def _bare_key_is_one_alternative(value: object) -> object:

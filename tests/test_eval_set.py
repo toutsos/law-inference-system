@@ -1,7 +1,7 @@
 """The retrieval eval set: its schema rules and the committed file itself.
 
 The first tests build small sets in memory. ``test_the_committed_set_loads``
-reads ``evals/retrieval-v2.json`` and is fast. The last test is ``slow``: it
+reads ``evals/retrieval-v3.json`` and is fast. The last test is ``slow``: it
 opens the processed corpus and checks that every label points at something that
 exists.
 """
@@ -141,7 +141,7 @@ def test_duplicate_question_ids_are_rejected() -> None:
 
 
 def test_the_committed_set_loads() -> None:
-    """``evals/retrieval-v2.json`` parses and passes every rule above.
+    """``evals/retrieval-v3.json`` parses and passes every rule above.
 
     The file is edited by hand. This is what turns a broken comma or a missing
     label into a failure in ``poe test`` rather than in the middle of an
@@ -149,9 +149,9 @@ def test_the_committed_set_loads() -> None:
     """
     book = load_eval_set(DEFAULT_EVAL_SET_PATH)
 
-    assert book.set_version == "retrieval-v2"
-    assert len(book.questions) == 33
-    assert sum(q.scorable for q in book.questions) == 31
+    assert book.set_version == "retrieval-v3"
+    assert len(book.questions) == 39
+    assert sum(q.scorable for q in book.questions) == 37
 
 
 def test_a_retrieval_v1_result_file_still_loads() -> None:

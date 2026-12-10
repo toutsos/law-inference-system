@@ -1,6 +1,6 @@
 Part of [[Home]]. See [[Agent Instructions]] for how decisions/tools/checklist should be maintained.
 
-**Status:** Not Started · **Timebox:** 1 week · _Slimmed 2026-11-29; original in `Archive/Roadmap 2026-08/`._
+**Status:** In Progress · **Timebox:** 1 week — started 2026-12-10, ends 2026-12-17 · _Slimmed 2026-11-29; original in `Archive/Roadmap 2026-08/`._
 
 ## Goal
 
@@ -18,6 +18,9 @@ Add lexical (full-text/BM25) retrieval next to semantic retrieval and fuse them 
 ## Decisions
 
 - **2026-11-29 — roadmap restructure:** cut to four steps and a 1-week timebox; tuning beyond the RRF constant and k is out unless the numbers demand it.
+- **2026-12-10 (step 1): Postgres `greek` text-search config works on real words.** Inflection, accents, capitals, final sigma all reduce to one stem (εργαζόμενος/εργαζομένου/ΕΡΓΑΖΟΜΕΝΟΣ → `εργαζομεν`; Σάββατο/Σαββάτου → `σαββατ`); identifiers stay tokens (`5110/2024`, `15`). Fails on PDF-broken words («εργαζομέ νων» → `εργαζομ` + `ν`) — known V4 debt, accepted.
+- **2026-12-10: what V5 solves — exact references.** V4's measured misses (q03, q04, p04) are not lexical problems, so the eval set alone would not justify V5. Probe: vector search missed all three of «άρθρο 58 του ν. 5110/2024», «άρθρο 554 του π.δ. 62/2025», «άρθρο 47 ν. 5110/2024» in the top 5. The article number lives in the chunk header (`Chunk.header`, part of `embedding_text`), so a lexical index must cover the header, not only `text`.
+- **2026-12-10: eval set `retrieval-v3`** = v2 + six `reference` questions (r01–r06), labels agreed with the learner. Old questions unchanged, so their per-origin rows must reproduce v2 exactly on the current retriever; the v3 baseline is measured before any retrieval change.
 
 ## Tools & Alternatives Considered
 
