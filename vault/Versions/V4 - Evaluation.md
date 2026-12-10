@@ -14,7 +14,7 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 - [x] **2. Recall@K and MRR by hand, run by one command (`poe eval`) that stores results together with their configuration (model, k, prompt version)** — ⚠️ _Match on the `SourceReference`, never on token overlap_ (V1's q04 «υπάγεται στον Α/ΓΕΕΘΑ» is correct inside an invented answer). _Why:_ Recall@K is the ceiling on answer quality, MRR says how large k must be; ~20 lines each, and a number without its configuration is noise. Record the **baseline** here.
 - [x] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
 - [x] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
-- [ ] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration.
+- [x] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration. — _Done 2026-12-10: `poe judge` (prompt j1, groundedness). qwen3:30b 9/10, Qwen4 on oMLX 10/10 vs human verdicts; see Notes → Step 5. Prompt v3 not built (timebox) → debt._
 - [ ] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict.
 
 ## Decisions
@@ -52,6 +52,9 @@ Judge reads V3's stored RAG answers (`2026-11-24T18-04-04Z`) + the 5 provisions 
 | Run | Judge | Prompt | Agreement | Disagreements | Time |
 |---|---|---|---|---|---|
 | `judge-2026-12-10T12-11-12Z` (git_dirty) | qwen3:30b (Ollama, thinking on) | j1 | **9/10** | q05: flagged «ΥΠΕΘΑ», a correct abbreviation of «Υπουργείου Εθνικής Άμυνας» in άρθρο 58 → judge too literal | ~9 min |
+| `judge-2026-12-10T12-24-49Z` (git_dirty: only the stray untracked `vault/docker-compose.yml`) | Qwen4-35B-A3B-oQ4e-mtp (oMLX, OpenAI API) | j1 | **10/10** | none; same three catches, q05 no longer a false alarm | ~1.5 min |
+
+**One change, one delta:** only the judge model changed → 9/10 → 10/10 and ~6× faster. Both judges catch every real invention; the weaker one adds a false alarm (too literal on abbreviations). Default judge: Qwen4 on oMLX. Caveat: 10 answers, 3 negatives — 10/10 does not prove the judge is reliable, only that it isn't obviously wrong here.
 
 ### Results log
 

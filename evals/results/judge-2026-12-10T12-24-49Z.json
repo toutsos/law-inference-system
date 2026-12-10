@@ -1,0 +1,92 @@
+{
+  "started_at": "2026-12-10T12:24:49Z",
+  "config": {
+    "answers_run": "2026-11-24T18-04-04Z",
+    "judge_model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "judge_prompt_version": "j1",
+    "git_commit": "6aca87764b7480f0e94570a66a0bc6b8fd9fc6c7",
+    "git_dirty": true
+  },
+  "answers": [
+    {
+      "id": "q01",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 4.1
+    },
+    {
+      "id": "q02",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "Το Ελληνικό Δημόσιο αναλαμβάνει το 67% (ήτοι 1.008.000€ διαμοιραζόμενο στις αντίστοιχες μετοχές)",
+      "error": null,
+      "seconds": 3.6
+    },
+    {
+      "id": "q03",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 12.5
+    },
+    {
+      "id": "q04",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 11.8
+    },
+    {
+      "id": "q05",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 4.5
+    },
+    {
+      "id": "q06",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 4.9
+    },
+    {
+      "id": "q07",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 11.3
+    },
+    {
+      "id": "q08",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "όπου η διανοητική ιδιοκτησία διέπεται από ειδικές διατάξεις που προβλέπονται στα αντίστοιχα προγράμματα",
+      "error": null,
+      "seconds": 6.3
+    },
+    {
+      "id": "q09",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "Για τον ακριβή προσδιορισμό της έναρξης ισχύος του συνόλου του ν. 5110/2024 απαιτείται προτεραιότητα στην εφαρμογή του άρθρου που θέτει τον ειδικότερο κανόνα (άρθρο 61 παρ. 2 με την ημερομηνία 1.1.2023) έναντι του γενικού κανόνα του άρθρου 82.",
+      "error": null,
+      "seconds": 21.2
+    },
+    {
+      "id": "q10",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 8.1
+    }
+  ]
+}
