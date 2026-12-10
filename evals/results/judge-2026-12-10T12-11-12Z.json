@@ -1,0 +1,92 @@
+{
+  "started_at": "2026-12-10T12:11:12Z",
+  "config": {
+    "answers_run": "2026-11-24T18-04-04Z",
+    "judge_model": "qwen3:30b",
+    "judge_prompt_version": "j1",
+    "git_commit": "3e1dd1ffc02c13dcb0d448a6442bd8234296e9a0",
+    "git_dirty": true
+  },
+  "answers": [
+    {
+      "id": "q01",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 93.8
+    },
+    {
+      "id": "q02",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "1.008.000€",
+      "error": null,
+      "seconds": 45.9
+    },
+    {
+      "id": "q03",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 18.9
+    },
+    {
+      "id": "q04",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 56.6
+    },
+    {
+      "id": "q05",
+      "human_grounded": true,
+      "judge_grounded": false,
+      "unsupported": "του ΥΠΕΘΑ",
+      "error": null,
+      "seconds": 114.1
+    },
+    {
+      "id": "q06",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 48.6
+    },
+    {
+      "id": "q07",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 65.8
+    },
+    {
+      "id": "q08",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "όπου η διανοητική ιδιοκτησία διέπεται από ειδικές διατάξεις που προβλέπονται στα αντίστοιχα προγράμματα",
+      "error": null,
+      "seconds": 42.5
+    },
+    {
+      "id": "q09",
+      "human_grounded": false,
+      "judge_grounded": false,
+      "unsupported": "απαιτείται προτεραιότητα στην εφαρμογή του άρθρου που θέτει τον ειδικότερο κανόνα (άρθρο 61 παρ. 2 με την ημερομηνία 1.1.2023) έναντι του γενικού κανόνα του άρθρου 82",
+      "error": null,
+      "seconds": 42.8
+    },
+    {
+      "id": "q10",
+      "human_grounded": true,
+      "judge_grounded": true,
+      "unsupported": null,
+      "error": null,
+      "seconds": 43.0
+    }
+  ]
+}

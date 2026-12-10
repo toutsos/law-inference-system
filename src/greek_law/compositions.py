@@ -17,6 +17,7 @@ from greek_law.config import Settings
 from greek_law.embedding import Embedder, OllamaEmbedder
 from greek_law.llm.client import LLMClient
 from greek_law.llm.ollama_client import OllamaClient
+from greek_law.llm.openai_client import OpenAICompatibleClient
 from greek_law.llm.retrying_client import RetryingLLMClient
 from greek_law.retrieval import PgVectorRetriever, Retriever
 from greek_law.storage.schema import EMBEDDING_DIMENSIONS
@@ -34,6 +35,21 @@ krikri's Modelfile loads 131 072 — 31 GB measured with ``ollama ps``."""
 
 EMBEDDING_NUM_CTX = 8192
 """bge-m3's full context. Sent explicitly so Ollama never truncates a chunk."""
+
+JUDGE_TIMEOUT = 300.0
+"""Measured 11–25 s per answer on oMLX; 300 s leaves room for a cold model load."""
+
+
+def build_judge_client(settings: Settings) -> LLMClient:
+    """The judge model on an OpenAI-compatible server (oMLX), temperature 0, no retries."""
+    api_key = settings.judge_api_key
+    return OpenAICompatibleClient(
+        base_url=settings.judge_base_url,
+        model=settings.judge_model,
+        timeout=JUDGE_TIMEOUT,
+        api_key=api_key.get_secret_value() if api_key is not None else None,
+        temperature=0.0,
+    )
 
 
 def build_client(settings: Settings) -> LLMClient:

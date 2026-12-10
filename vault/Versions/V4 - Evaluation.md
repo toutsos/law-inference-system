@@ -45,6 +45,14 @@ _Written by the learner at the end of the version, 3–5 bullets: what you would
 
 ## Notes
 
+### Step 5: judge calibration (2026-12-10)
+
+Judge reads V3's stored RAG answers (`2026-11-24T18-04-04Z`) + the 5 provisions each was written from; verdict = groundedness. Human side: `unsupported_detail` flag ⇒ not grounded (q02, q08, q09). n = 10, so a direction, not a measurement.
+
+| Run | Judge | Prompt | Agreement | Disagreements | Time |
+|---|---|---|---|---|---|
+| `judge-2026-12-10T12-11-12Z` (git_dirty) | qwen3:30b (Ollama, thinking on) | j1 | **9/10** | q05: flagged «ΥΠΕΘΑ», a correct abbreviation of «Υπουργείου Εθνικής Άμυνας» in άρθρο 58 → judge too literal | ~9 min |
+
 ### Results log
 
 Every row is a committed `evals/results/` file produced by a clean `poe eval` (`git_dirty=False`). Change one thing per row. Rows on different eval-set versions are not comparable: the v1 → v2 row measures the labels, not the retriever. With v2, the remaining misses are exactly the three real retrieval failures: q03, q04, p04.

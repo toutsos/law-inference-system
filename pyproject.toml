@@ -75,6 +75,7 @@ search = "python -m greek_law.retrieval.search"
 inspect = "python -m experiments.retrieval_inspection.run"
 eval = "python -m greek_law.evaluation.run"
 misses = "python -m greek_law.evaluation.misses"
+judge = "python -m greek_law.evaluation.judge_run"
 
 
 [tool.poe.tasks.typecheck]

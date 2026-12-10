@@ -31,6 +31,8 @@ These override everything else in this note.
 
 8. **Every version is timeboxed, and the bar is "learned it", not "perfected it".** See Timeboxes below. _Added 2026-11-29 at the learner's request._
 
+9. **Keep every response short and simple.** Give the minimum: the point, the recommendation, the one question. No tables of alternatives, no long rationale, no background the learner did not ask for. The learner asks for details when they need them. This overrides the length implied anywhere else in this note (kickoff, code explanations). _Added 2026-12-10 at the learner's request: "I don't want to read 2 pages of descriptions every time I ask something."_
+
 ## Timeboxes
 
 **Added 2026-11-29, at the learner's request.** The learner's concern: the course *"focuses a lot on how good the app will be and not too much on learning the tools and making the mindset of building these kind of projects."* The evidence agreed: V0–V3 took ~14 weeks, V2 alone ~8 of them spent mostly on Greek-PDF parsing polish that will never be reused.

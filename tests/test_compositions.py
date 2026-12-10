@@ -1,6 +1,7 @@
-from greek_law.compositions import LLM_NUM_CTX, build_client
+from greek_law.compositions import LLM_NUM_CTX, build_client, build_judge_client
 from greek_law.config import Settings
 from greek_law.llm.ollama_client import OllamaClient
+from greek_law.llm.openai_client import OpenAICompatibleClient
 from greek_law.llm.retrying_client import RetryingLLMClient
 
 
@@ -52,3 +53,19 @@ def test_the_llm_context_window_is_ours_not_the_modelfiles() -> None:
     assert isinstance(client, RetryingLLMClient)
     assert isinstance(client._inner, OllamaClient)
     assert client._inner._num_ctx == LLM_NUM_CTX
+
+
+def test_the_judge_client_speaks_openai_to_the_configured_model() -> None:
+    """build_judge_client returns an OpenAICompatibleClient for settings.judge_model, at temperature 0.
+
+    The model name is written into every judge result file from the same
+    setting; if the client used another value, the file would name a judge
+    that never ran. Temperature 0 keeps a re-run's verdicts comparable.
+    """
+    settings = Settings(_env_file=None, judge_model="some-judge")
+
+    client = build_judge_client(settings)
+
+    assert isinstance(client, OpenAICompatibleClient)
+    assert client._model == "some-judge"
+    assert client._temperature == 0.0

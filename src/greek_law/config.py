@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import PostgresDsn
+from pydantic import PostgresDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,3 +19,6 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = PostgresDsn(
         "postgresql://greek_law:greek_law@localhost:5432/greek_law"
     )
+    judge_base_url: str = "http://localhost:8000/v1"
+    judge_model: str = "Qwen4-35B-A3B-oQ4e-mtp"
+    judge_api_key: SecretStr | None = None
