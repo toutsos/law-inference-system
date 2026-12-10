@@ -15,7 +15,7 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 - [x] **3. Error analysis: read every miss, classify the failures** — _Why:_ aggregate metrics say *that* it fails; only the failures say *why* (vocabulary gap, chunk boundary, missing context, compound question). The categories decide what to try — and they are [[V5 - Hybrid Retrieval]]'s justification.
 - [x] **4. One-change loop, at most two experiments: (a) container `path` in `Chunk.embedding_text`; (b) whichever change step 3 points to** — _Why:_ changing two things and seeing +5% teaches nothing. Hypothesis → single change → re-measure is the core skill this version drills; two rounds are enough to own it.
 - [x] **5. Generation eval with an LLM judge: groundedness on the same set, spot-checked against your own verdicts; measure prompt v3 with it** — _Why:_ 7 of V3's 10 failures were generation, not retrieval — Recall@K cannot see them. Judges have known biases, so the lesson is calibration: record the agreement rate with your own judgment, and the judge prompt + model as configuration. — _Done 2026-12-10: `poe judge` (prompt j1, groundedness). qwen3:30b 9/10, Qwen4 on oMLX 10/10 vs human verdicts; see Notes → Step 5. Prompt v3 not built (timebox) → debt._
-- [ ] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict.
+- [x] **6. Build vs. adopt: run one metric through Ragas or DeepEval and compare with your harness** — _Why:_ you now know exactly what an eval framework must provide beyond your own code, so the comparison is informed, not hype-driven. Record what it adds, what it hides, and the verdict. — _Done 2026-12-10: Ragas 0.4.4 `faithfulness`, same model; missed q02 (scored 1.0 on «...» statements), 2 of 10 unscored. Verdict (agreed with the learner): keep our harness. See Notes → Step 6._
 
 ## Decisions
 
@@ -29,7 +29,8 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 
 ## Tools & Alternatives Considered
 
-_To fill during the version: judge model choice (local Ollama vs. hosted), Ragas vs. DeepEval vs. custom harness — with what each showed on this project._
+- **2026-12-10 — judge model:** Qwen4-35B-A3B on oMLX (OpenAI API) over qwen3:30b on Ollama: 10/10 vs 9/10 agreement, ~6× faster. Krikri excluded (judging its own answers). Hosted (Claude) not needed at this agreement level.
+- **2026-12-10 — Ragas vs. DeepEval vs. own harness:** Ragas tried (DeepEval skipped: heavier setup, OpenAI-first). Own harness kept — see Notes → Step 6.
 
 ## Definition of Done (version-specific)
 
@@ -44,6 +45,21 @@ _To fill during the version: judge model choice (local Ollama vs. hosted), Ragas
 _Written by the learner at the end of the version, 3–5 bullets: what you would do on day one of a new LLM project, with no Greek law in it._
 
 ## Notes
+
+### Step 6: build vs. adopt — Ragas `faithfulness` (2026-12-10)
+
+Same 10 answers, same judge model (Qwen4 on oMLX, temperature 0), Ragas 0.4.4 via `uv run --with ragas==0.4.4 --with openai` (not added to the project). Throwaway probe in the scratchpad, not committed.
+
+| Run | Input to Ragas | Result vs human |
+|---|---|---|
+| 1 | provision texts only | 0.5 on most answers (q01 correct = q02 invented = 0.5); q04 failed (token limit after 220 s) |
+| 2 | citation + text (what our judge gets) | q02's invention scored **1.0** (missed); q08 `nan`; q07 failed (token limit, 217 s); q09 0.0 ✓ |
+
+**What it hid:** (1) run 1's 0.5s came from *our* input: without citation labels every «άρθρο 3 παρ. 1» in the answer counted as unsupported. The `retrieved_contexts: list[str]` contract does not say what belongs in a context, and the score looked plausible. (2) For q02, Ragas's step 1 (split the answer into statements) returned twelve literal «...» statements; all were "supported", so the score was a perfect 1.0 for the one answer with invented amounts. No error, no warning. (3) Reasoning models need `max_tokens` raised (default too small → `IncompleteOutputException`), and still loop to the limit on some answers.
+
+**What it adds:** claim-level scores (a fraction, not yes/no), a per-statement reason, ready-made metrics beyond groundedness, async batching.
+
+**Verdict:** keep our harness for this project. Our 60 lines: 10/10, ~1.5 min, every failure visible. Ragas with the same model: 1 of 3 inventions caught reliably, 2 of 10 answers unscored, ~6 min, and a perfect score hiding a broken intermediate step. Ragas is designed around English prompts and strong hosted models; with a local model on Greek its multi-step pipeline multiplies the places a small error becomes a silent wrong score. Revisit with a hosted model, or when we need metrics we do not want to write (context precision, answer relevance).
 
 ### Step 5: judge calibration (2026-12-10)
 
