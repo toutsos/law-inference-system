@@ -1,3 +1,4 @@
+from greek_law.retrieval.lexical_retriever import EmptyCorpusError, LexicalRetriever
 from greek_law.retrieval.pgvector_retriever import PgVectorRetriever
 from greek_law.retrieval.retriever import (
     DEFAULT_K,
@@ -12,4 +13,6 @@ __all__ = [
     "PgVectorRetriever",
     "RetrievedChunk",
     "Retriever",
+    "EmptyCorpusError",
+    "LexicalRetriever",
 ]

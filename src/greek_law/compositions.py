@@ -19,7 +19,7 @@ from greek_law.llm.client import LLMClient
 from greek_law.llm.ollama_client import OllamaClient
 from greek_law.llm.openai_client import OpenAICompatibleClient
 from greek_law.llm.retrying_client import RetryingLLMClient
-from greek_law.retrieval import PgVectorRetriever, Retriever
+from greek_law.retrieval import LexicalRetriever, PgVectorRetriever, Retriever
 from greek_law.storage.schema import EMBEDDING_DIMENSIONS
 
 MAX_ATTEMPTS = 3
@@ -80,3 +80,8 @@ def build_embedder(settings: Settings) -> Embedder:
 def build_retriever(settings: Settings, conn: psycopg.Connection[Any]) -> Retriever:
     """Exact cosine search in pgvector, the question embedded like the chunks."""
     return PgVectorRetriever(conn, build_embedder(settings))
+
+
+def build_lexical_retriever(conn: psycopg.Connection[Any]) -> Retriever:
+    """BM25 over Greek stems; builds its index from the chunks table (~0.4 s)."""
+    return LexicalRetriever(conn)

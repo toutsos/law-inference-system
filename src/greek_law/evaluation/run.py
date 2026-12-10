@@ -6,6 +6,7 @@ holding each question's ranks, its retrieved keys, and the configuration that
 produced them. Any number can then be traced back to the code that made it.
 """
 
+import argparse
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -15,7 +16,11 @@ from pathlib import Path
 import psycopg
 from pydantic import BaseModel, ConfigDict
 
-from greek_law.compositions import EMBEDDING_MODEL, build_retriever
+from greek_law.compositions import (
+    EMBEDDING_MODEL,
+    build_lexical_retriever,
+    build_retriever,
+)
 from greek_law.config import Settings
 from greek_law.embedding import EmbeddingError
 from greek_law.evaluation.eval_set import EvalSet, Origin, Requirements, load_eval_set
@@ -27,12 +32,13 @@ from greek_law.evaluation.metrics import (
     reciprocal_rank,
 )
 from greek_law.ingestion.processed import DEFAULT_PROCESSED_DIR
-from greek_law.retrieval import NoEmbeddingsError, Retriever
+from greek_law.retrieval import EmptyCorpusError, NoEmbeddingsError, Retriever
 from greek_law.storage.load import read_corpus, stale_keys
 
 RESULTS_DIR = Path("evals/results")
 DEPTH = 20
 REPORT_K = (1, 5, 10, 20)
+RETRIEVERS = ("semantic", "lexical")
 
 
 class QuestionResult(BaseModel):
@@ -123,7 +129,11 @@ def git_state() -> tuple[str, bool]:
     return commit, bool(changes)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Score a retriever on the eval set.")
+    parser.add_argument("--retriever", choices=RETRIEVERS, default="semantic")
+    args = parser.parse_args(argv)
+
     book = load_eval_set()
     settings = Settings()
     started = datetime.now(UTC).replace(microsecond=0)
@@ -140,9 +150,13 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 return 1
-            retriever = build_retriever(settings, conn)
+            retriever = (
+                build_lexical_retriever(conn)
+                if args.retriever == "lexical"
+                else build_retriever(settings, conn)
+            )
             results = evaluate(book, retriever, DEPTH)
-    except (EmbeddingError, NoEmbeddingsError) as error:
+    except (EmbeddingError, NoEmbeddingsError, EmptyCorpusError) as error:
         print(f"eval failed: {error}", file=sys.stderr)
         return 1
 
