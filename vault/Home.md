@@ -65,7 +65,7 @@ Each version is a living note with a **Goal**, ordered **Steps** (each step carr
 - [x] [[V1 - Minimal LLM Application]] — LLM client seam, prompts, error handling, cost logging, no-RAG baseline.
 - [x] [[V2 - Document Ingestion]] — acquire, extract, normalize (Greek Unicode), parse structure, chunk, persist.
 - [x] [[V3 - First RAG System]] — pgvector via docker-compose, embeddings, semantic retrieval, grounded answers.
-- [ ] [[V4 - Evaluation]] — eval set, Recall@K/MRR by hand, error analysis, one-change loop, LLM-as-judge, build-vs-adopt eval framework. _2 weeks._
+- [x] [[V4 - Evaluation]] — eval set, Recall@K/MRR by hand, error analysis, one-change loop, LLM-as-judge, build-vs-adopt eval framework. _2 weeks._
 - [ ] [[V5 - Hybrid Retrieval]] — Postgres full-text (Greek pitfalls), RRF fusion, reranking only if justified. _1 week._
 - [ ] [[V6 - Tools and Structured Output]] — validated citations as structured output, tool calling, LLM-legible errors, FastAPI. _2 weeks._
 - [ ] [[V7 - Agentic Workflow]] — hand-built agent loop with budgets, asyncio fan-out, agent vs. RAG, framework comparison. _2 weeks._

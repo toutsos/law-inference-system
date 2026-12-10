@@ -1,6 +1,6 @@
 Part of [[Home]]. See [[Agent Instructions]] for how decisions/tools/checklist should be maintained.
 
-**Status:** In Progress · **Timebox:** 2 weeks — started 2026-11-29, ends 2026-12-13 · _Merged 2026-11-29 from the old V4 (retrieval eval) and V7 (evaluation framework) — originals in `Archive/Roadmap 2026-08/`._
+**Status:** Done 2026-12-10 · **Timebox:** 2 weeks — started 2026-11-29, ends 2026-12-13 (closed 3 days early) · _Merged 2026-11-29 from the old V4 (retrieval eval) and V7 (evaluation framework) — originals in `Archive/Roadmap 2026-08/`._
 
 ## Goal
 
@@ -42,7 +42,13 @@ Build the project's evaluation muscle — the one habit that transfers to every 
 
 ## Takeaway — how I'd approach this in a new project
 
-_Written by the learner at the end of the version, 3–5 bullets: what you would do on day one of a new LLM project, with no Greek law in it._
+_Written by the learner, 2026-12-10 (transcribed by the tutor, typos only fixed)._
+
+- **Before building I'd create a gold set:** some questions and their answers, as the metric for how the app will perform.
+- **An answer is sometimes spread over more than one chunk of text**, so a label has to allow for that.
+- **The answers in my eval set might not be totally correct.** Check the labels as carefully as the system.
+- **Trust an LLM judge only after testing beforehand that it does its job right**, against my own verdicts.
+- **Use an LLM judge (or a framework) when I don't have time to do all the work manually, and when I need a second opinion.**
 
 ## Notes
 
